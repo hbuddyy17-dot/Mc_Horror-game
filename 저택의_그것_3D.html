@@ -71,6 +71,16 @@ button:focus-visible{outline:2px solid #ff8fc0;outline-offset:2px}
 .keys button{height:44px;border-radius:4px;border:1px solid #3a3e45;background:#2a2d33;font-size:18px;font-weight:700}
 .keys .ok{background:#24452f}.keys .del{background:#452424}
 #kclose{margin-top:8px;background:none;border:0;color:#999;min-height:44px}
+#dev{position:absolute;top:56px;right:8px;width:284px;max-height:calc(100% - 176px);overflow:auto;background:rgba(14,8,16,.88);border:1px solid rgba(255,190,225,.35);border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.45;color:#f0dbe8}
+#dev[hidden],#dvB[hidden]{display:none}
+#dev button{min-height:30px;padding:2px 8px;margin:2px;border-radius:5px;border:1px solid #6a4a66;background:#2a1a2a;color:#f6e4ee;font-size:12px}
+#dev button.on{background:#7a2a4a;border-color:#ff8fc0}
+#dev .hd{width:100%;margin:0 0 4px}
+#dev .dr{margin:4px 0}
+#dmap{display:block;margin:4px auto;cursor:crosshair;image-rendering:pixelated}
+#dinfo{color:#ffd6ea;margin:2px 0}
+.dleg{color:#cbb7c6}.dleg i{display:inline-block;width:9px;height:9px;margin:0 2px 0 6px;border-radius:2px;vertical-align:-1px}
+#dnote p{margin:6px 0 0;color:#e8d4e0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -132,8 +142,9 @@ let AW=800,AH=400,cw=800,ch=400,rot=false,map,W,H,S=null,cfg=null,WH=3.6,queue=[
 const prog={mp:false,t0:0};
 const rnd=n=>Math.floor(Math.random()*n),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rr=(a,b)=>a+Math.random()*(b-a);
 function angDiff(a,b){let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;}
+const DEV=!!window.MANSION_DEV,dev={mon:false,ev:false,god:true,clip:false,fast:false};
 let saved=1;try{saved=+localStorage.getItem("mansion3d-ch")||1;}catch(e){}
-function save(n){if(n>saved){saved=n;try{localStorage.setItem("mansion3d-ch",n);}catch(e){}}}
+function save(n){if(!DEV&&n>saved){saved=n;try{localStorage.setItem("mansion3d-ch",n);}catch(e){}}}
 
 /* ---------- 3D 기본 ---------- */
 const R=new THREE.WebGLRenderer({canvas:gl,antialias:false,powerPreference:"high-performance"});R.setPixelRatio(1);
@@ -490,6 +501,7 @@ function monsterStep(){
  if(Math.random()<.3){m.tw=(Math.random()-.5)*.5;m.twUntil=S.time+140;}
 }
 function monTick(dt){
+ if(S.m.dev)return;
  const m=S.m,p=S.p,mc=cfg.mon,o=sees(m.rx+.5,m.ry+.5);
  /* 3장: 엄마는 보고 있으면 멈추고, 안 보면 다가온다 */
  m.frozen=!!mc.creep&&m.mode==="roam"&&o.view&&o.d<=14;
@@ -506,7 +518,7 @@ function monTick(dt){
 
 /* ---------- 이동 ---------- */
 const inp={f:0,s:0,run:false},K=new Set();
-function free(wx,wz){const r=.32;for(const[ox,oz]of [[-r,-r],[r,-r],[-r,r],[r,r]])if(!walk(Math.floor((wx+ox)/TS),Math.floor((wz+oz)/TS)))return false;return true;}
+function free(wx,wz){if(DEV&&dev.clip)return wx>.4&&wz>.4&&wx<W*TS-.4&&wz<H*TS-.4;const r=.32;for(const[ox,oz]of [[-r,-r],[r,-r],[-r,r],[r,r]])if(!walk(Math.floor((wx+ox)/TS),Math.floor((wz+oz)/TS)))return false;return true;}
 function move(dt){
  const p=S.p;let f=inp.f,s=inp.s,t=0;
  if(K.has("f"))f+=1;if(K.has("b"))f-=1;if(K.has("l"))s-=1;if(K.has("r"))s+=1;if(K.has("tl"))t-=1;if(K.has("tr"))t+=1;
@@ -516,7 +528,7 @@ function move(dt){
  S.run=want&&!S.exh&&S.sta>0;
  if(S.run)S.sta=Math.max(0,S.sta-dt*.016);else S.sta=Math.min(100,S.sta+dt*(S.exh?.009:.014));
  if(S.sta<=0&&!S.exh){S.exh=true;sfx.pant();toast("숨이 차다…");}if(S.exh&&S.sta>35)S.exh=false;
- const sp=(S.run?5.9:3.4)*dt/1000,cy=Math.cos(p.yaw),sy=Math.sin(p.yaw),mx=(-sy*f+cy*s)*sp,mz=(-cy*f-sy*s)*sp,ox=p.wx,oz=p.wz;
+ const sp=(S.run?5.9:3.4)*(DEV&&dev.fast?2.2:1)*dt/1000,cy=Math.cos(p.yaw),sy=Math.sin(p.yaw),mx=(-sy*f+cy*s)*sp,mz=(-cy*f-sy*s)*sp,ox=p.wx,oz=p.wz;
  if(free(p.wx+mx,p.wz))p.wx+=mx;if(free(p.wx,p.wz+mz))p.wz+=mz;
  const mv=Math.hypot(p.wx-ox,p.wz-oz);p.bob+=mv*(S.run?2.6:3.4);p.sd+=mv;if(mv>.001)S.lastMove=S.time;
  if(p.sd>(S.run?1.9:1.45)){p.sd=0;sfx.step(S.run);if(S.run)S.noise={x:p.x,y:p.y,t:S.time};else stalkStep();}
@@ -726,7 +738,9 @@ function showOver(){overAt=performance.now();$("over").hidden=false;}
 const DEATH={1:["뒤를 돌아본 순간, 찢어진 입이 바로 눈앞에 있었다.","차가운 손가락이 목덜미를 감쌌다. 귓가에서 낮게 웃는 소리가 났다.","\"찾았다.\" 그 목소리는 민지의 목소리였다."],
  2:["천장에서 긴 팔들이 내려와 나를 감싸 안았다. 위로, 위로.","머리카락이 얼굴을 덮었다. 물 냄새. 숨이 막힌다.","거꾸로 매달린 얼굴이 내 얼굴에 닿았다. 그것은 웃고 있었다."],
  3:["\"잡았다, 우리 아기.\" 엄마가 나를 안았다. 아주 오래, 아주 꽉.","세로로 찢어진 입이 열렸다. 그 안에도 눈이 있었다.","\"이제 다시는 안 깨도 돼.\""]};
-function caught(msg){if(S.state!=="play")return;S.state="dying";S.qte=null;S.peek=null;S.hunt=null;queue=[];after=null;showMsg();setDrone(0,0,0);
+function caught(msg){if(S.state!=="play")return;
+ if(DEV&&dev.god){S.qte=null;S.peek=null;S.hunt=null;if(S.m&&!S.m.dev)S.m=null;S.p.hid=false;toast("(무적) 원래는 여기서 사망: "+(msg||DEATH[cfg.n][0]).slice(0,34));return;}
+S.state="dying";S.qte=null;S.peek=null;S.hunt=null;queue=[];after=null;showMsg();setDrone(0,0,0);
  const L=DEATH[cfg.n],m=msg||L[rnd(L.length)],s0=S;
  setTimeout(()=>{if(S!==s0)return;jump(()=>{$("ovT").textContent="잡혔다";$("ovP").textContent=m+` — ${cfg.n}장 · ${cfg.name}`;$("retry").textContent=`다시 잠들기 · ${cfg.n}장부터`;showOver();},1500);},450);}
 function nextChapter(lines){say(lines,()=>{S.state="trans";setDrone(0,0,0);sfx.slam(0);const n=S.stage+1;save(n+1);setTimeout(()=>begin(n),900);});}
@@ -740,12 +754,68 @@ function begin(st){au();startDrone();
  if(st===0){prog.t0=performance.now();prog.mp=false;}
  $("title").hidden=true;$("over").hidden=true;newGame(st);
  $("cN").textContent=`${cfg.n}장`;$("cT").textContent=cfg.name;$("cS").textContent=cfg.sub;$("card").classList.add("on");sfx.slam(0);
+ if(DEV)$("dnote").innerHTML=NOTE[cfg.n].map(t=>`<p>${t}</p>`).join("");
  const s0=S;setTimeout(()=>{if(S!==s0)return;$("card").classList.remove("on");S.state="play";
-  say(cfg.intro,()=>toast(matchMedia("(pointer:coarse)").matches?"왼쪽: 이동 · 오른쪽 드래그: 둘러보기 · 달리기 버튼":"WASD 이동 · Shift 달리기 · 드래그/←→ 둘러보기 · 스페이스 조사"));},3200);}
-function refreshTitle(){const c=$("cont");c.hidden=saved<2;c.textContent=`이어하기 · ${saved}장`;}
-$("start").onclick=()=>begin(0);$("cont").onclick=()=>begin(saved-1);
+  if(DEV){toast("제작자 모드 · 오른쪽 맵을 눌러 이동");return;}
+  say(cfg.intro,()=>toast(matchMedia("(pointer:coarse)").matches?"왼쪽: 이동 · 오른쪽 드래그: 둘러보기 · 달리기 버튼":"WASD 이동 · Shift 달리기 · 드래그/←→ 둘러보기 · 스페이스 조사"));},DEV?1300:3200);}
+function refreshTitle(){const c=$("cont");if(!c)return;c.hidden=saved<2;c.textContent=`이어하기 · ${saved}장`;}
+if($("start"))$("start").onclick=()=>begin(0);if($("cont"))$("cont").onclick=()=>begin(saved-1);
 $("retry").onclick=()=>begin(S&&S.state==="win"?0:S.stage);$("home").onclick=()=>{$("over").hidden=true;$("title").hidden=false;refreshTitle();S=null;};
 refreshTitle();
+
+/* ---------- 제작자 모드 (window.MANSION_DEV 가 있을 때만) ---------- */
+const ROOMKO={hall:"복도·홀",bed:"침실",living:"거실",study:"서재",kitchen:"부엌",pool:"수영장",lock:"탈의실",kid:"아이 방",liv:"거실",mine:"내 방",r1:"장미 방",r2:"그림 방",r3:"욕실",r4:"안방"};
+const NOTE={
+ 1:["목표 순서: 서랍(d) 작은 열쇠 → 이때 그것 첫 등장 → 잠긴 부엌문(K) → 초상화 R·B·G 숫자 + 부엌 쪽지(N) 순서 → 금고(S)에서 현관 열쇠 → 현관(E) 연타 → 2장","괴물 '그것': 눈 마주치면 8초 안에 옷장(W). 숨으면 옷장 앞 5초 서성이다 사라짐","이벤트: 휴대폰(F), 거울(M), 친구 옷장(X), 전화(P, 32초 후 울림), TV(V), 따라오는 풍선, 눈 벽(침실 서쪽 벽)"],
+ 2:["목표: 사진 조각(p) 5개, 순서 무관. 3번째 = 정전 뒤 눈앞에 떨어짐(7초 타이머). 5번째 = 사물함 전부 잠김, 숨지 못하고 배수구(O)까지 도주 → 3장","괴물 '천장의 그것': 천장에 거꾸로 매달림, 1장보다 빠름. 사물함(W) 7초","이벤트: 안내 방송, 물에서 머리 올라옴, 사물함 쾅쾅, 앞쪽 젖은 발자국"],
+ 3:["목표: 알람(A) 3개를 소리 듣고 하나씩 끄기 (끄면 다음 위치에 생김) → 3번째 후 엄마가 바로 뒤를 따라옴: 뒤돌아보면 즉사, 3초 넘게 멈추면 잡힘 → 내 방 침대(Y) 연타 → 엔딩","괴물 '엄마': 쳐다보면 멈추고 안 보면 다가옴. 4.5칸 안에서 눈 마주치면 6초. 옷장 화살표 없음","이벤트: 가짜 옷장(Z), 거울(M), 엄마 전화(P), 정전, 그림자 아이, 엄마 목소리"]};
+const TOG=[["mon","괴물 AI"],["ev","이벤트"],["god","무적"],["clip","벽 통과"],["fast","빠르게"]];
+const TCOL={"#":"#1c1420",".":"#cdbfd6",D:"#c9a06a",K:"#c0362c",W:"#3f7fd0",Z:"#9a5fe0",X:"#9a5fe0",E:"#38c070",O:"#38c070",Y:"#38c070","~":"#3f8fb3",I:"#7a7f89",b:"#8a8f99",k:"#8a8f99",t:"#8a8f99"};
+let dlast=0;
+function devTog(){$("dtog").innerHTML=TOG.map(([k,n])=>`<button data-t="${k}" class="${dev[k]?"on":""}">${n} ${dev[k]?"켬":"끔"}</button>`).join("");}
+function devShow(){if(!S||S.state!=="play")return;if(S.m&&S.m.dev){S.m=null;return;}
+ const p=S.p,dx=-Math.sin(p.yaw),dz=-Math.cos(p.yaw);
+ for(let k=3;k>=1;k--){const x=Math.floor((p.wx+dx*k*TS)/TS),y=Math.floor((p.wz+dz*k*TS)/TS);if(walk(x,y)){S.hunt=null;makeMon(x,y,"linger");Object.assign(S.m,{dev:true,next:Infinity,target:[x,y],lingerStart:Infinity});return;}}
+ toast("앞에 세울 공간이 없다");}
+function devChase(){if(!S||S.state!=="play")return;dev.mon=true;devTog();S.m=null;if(spawn(3,6,"roam"))spotted();}
+function devDraw(){if(!S||!map)return;const c=$("dmap"),cs=Math.max(6,Math.floor(Math.min(256/W,180/H)));
+ if(c.width!==W*cs||c.height!==H*cs){c.width=W*cs;c.height=H*cs;}
+ const g=c.getContext("2d");g.textAlign="center";g.textBaseline="middle";g.font=`700 ${cs-2}px monospace`;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=map[y][x];g.fillStyle=TCOL[t]||(SOLID.has(t)?"#f0c040":"#cdbfd6");g.fillRect(x*cs,y*cs,cs,cs);
+  if(t!=="#"&&t!=="."){g.fillStyle="#140c14";g.fillText(t,x*cs+cs/2,y*cs+cs/2+1);}}
+ g.strokeStyle="rgba(0,0,0,.12)";for(let x=0;x<=W;x++){g.beginPath();g.moveTo(x*cs,0);g.lineTo(x*cs,H*cs);g.stroke();}
+ const p=S.p,px=(p.hid?p.x+.5:p.wx/TS)*cs,py=(p.hid?p.y+.5:p.wz/TS)*cs;
+ g.fillStyle="#ff4fa0";g.beginPath();g.arc(px,py,cs*.42,0,7);g.fill();g.strokeStyle="#ff4fa0";g.lineWidth=2;g.beginPath();g.moveTo(px,py);g.lineTo(px-Math.sin(p.yaw)*cs*1.4,py-Math.cos(p.yaw)*cs*1.4);g.stroke();
+ if(S.m){g.fillStyle="#e01020";g.beginPath();g.arc((S.m.rx+.5)*cs,(S.m.ry+.5)*cs,cs*.45,0,7);g.fill();g.strokeStyle="#fff";g.lineWidth=1;g.stroke();}
+ const ex=[`위치 (${p.x},${p.y}) · ${ROOMKO[cfg.room(p.x,p.y)]||""}`,`괴물: ${S.m?{roam:"배회",chase:"추격",linger:S.m.dev?"세워둠":"옷장 앞 서성임",final:"최종 추격",follow:"뒤따라옴",qte:"붙잡음"}[S.m.mode]:"없음"}`];
+ if(S.hunt)ex.push(`숨기 남은 시간 ${((S.hunt.until-S.time)/1000).toFixed(1)}초`);
+ if(cfg.n===1)ex.push(`금고 정답 ${S.code.R}${S.code.B}${S.code.G}`);if(cfg.n===2)ex.push(`사진 ${S.photos}/5`);if(cfg.n===3)ex.push(`알람 ${S.alarms}/3`);
+ $("dinfo").textContent=ex.join(" · ");}
+function devInit(){
+ const t=$("title");t.querySelector("h2").textContent="저택의 그것 · 제작자 모드";t.querySelector(".sub").textContent="플레이 말고, 둘러보기";
+ $("ld").innerHTML="괴물 없음 · 무적 · 이벤트 꺼짐으로 시작한다. 오른쪽 패널의 맵을 누르면 그 칸으로 순간이동.<br>괴물, 점프스케어, 옷장 틈 눈, 연타 장면은 버튼으로 하나씩 불러볼 수 있다.";
+ t.querySelector(".row").innerHTML='<button class="big" data-ch="0">1장 · 꿈의 저택</button><button class="big" data-ch="1">2장 · 물에 잠긴 꿈</button><button class="big" data-ch="2">3장 · 기억의 집</button>';
+ t.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>begin(+b.dataset.ch));
+ const d=document.createElement("div");d.id="dev";d.hidden=true;
+ d.innerHTML=`<button id="dvT" class="hd">제작자 패널 접기</button><div id="dvB">
+ <div class="dr">장 이동 <button data-go="0">1장</button><button data-go="1">2장</button><button data-go="2">3장</button></div>
+ <canvas id="dmap"></canvas><div id="dinfo"></div>
+ <div class="dleg"><i style="background:#ff4fa0"></i>나 <i style="background:#e01020"></i>괴물 <i style="background:#3f7fd0"></i>옷장 <i style="background:#c9a06a"></i>문 <i style="background:#c0362c"></i>잠긴 문 <i style="background:#f0c040"></i>조사 대상 <i style="background:#38c070"></i>출구·목표 <i style="background:#9a5fe0"></i>함정 옷장</div>
+ <div class="dr" id="dtog"></div>
+ <div class="dr">보기 <button data-a="show">괴물 앞에 세우기</button><button data-a="chase">추격 시연</button><button data-a="js">점프스케어</button><button data-a="peek">옷장 틈 눈</button><button data-a="qte">연타 장면</button><button data-a="intro">인트로 대사</button></div>
+ <div id="dnote"></div></div>`;
+ app.appendChild(d);devTog();
+ $("dvT").onclick=()=>{const b=$("dvB");b.hidden=!b.hidden;$("dvT").textContent=b.hidden?"제작자 패널 펼치기":"제작자 패널 접기";};
+ d.addEventListener("click",e=>{const el=e.target;setTimeout(()=>{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();},0);
+  if(el.dataset.go)begin(+el.dataset.go);
+  if(el.dataset.t){const k=el.dataset.t;dev[k]=!dev[k];if(S&&k==="mon"){if(!dev.mon&&S.m&&!S.m.dev){S.m=null;S.hunt=null;}if(dev.mon&&!S.m)S.respawnAt=Math.min(S.respawnAt,S.time+1500);}devTog();}
+  const a=el.dataset.a;if(!a||!S||S.state!=="play"||S.js||S.qte||S.peek)return;
+  if(a==="show")devShow();else if(a==="chase")devChase();else if(a==="js")jump(()=>{},1150);else if(a==="peek")startPeek();
+  else if(a==="qte")startQte(()=>toast("연타 성공 — 실제 게임에선 여기서 다음 장으로"));else if(a==="intro"){queue=[];say(cfg.intro);}});
+ $("dmap").addEventListener("click",e=>{if(!S||S.state!=="play")return;const c=$("dmap"),cs=c.width/W,x=Math.floor(e.offsetX/cs),y=Math.floor(e.offsetY/cs);
+  if(!walk(x,y)&&!dev.clip){toast("벽·가구 칸 — 바로 옆 빈 칸을 눌러줘");return;}const p=S.p;p.hid=false;p.wx=x*TS+1;p.wz=y*TS+1;p.x=x;p.y=y;});
+}
+if(DEV)devInit();
 
 /* ---------- 입력 ---------- */
 const tl=$("tl"),joyEl=$("joy"),knob=$("knob");let joyId=null,joy0=null,lookId=null,lookLast=null,downAt=null;
@@ -772,7 +842,7 @@ addEventListener("keydown",e=>{const key=e.key.toLowerCase();
  if(KM[key]){e.preventDefault();K.add(KM[key]);return;}
  if([" ","enter","z","e","f"].includes(key)){e.preventDefault();if(e.repeat)return;
   if(!$("over").hidden){if(performance.now()-overAt>1800)$("retry").click();return;}
-  if(!$("title").hidden){if(!$("start").disabled)begin(0);return;}
+  if(!$("title").hidden){const sb=$("start");if(DEV||!sb.disabled)begin(0);return;}
   action();}});
 addEventListener("keyup",e=>{const k=KM[e.key.toLowerCase()];if(k)K.delete(k);});
 addEventListener("blur",()=>{K.clear();inp.run=false;});
@@ -793,12 +863,13 @@ function update(dt){
  S.bat=Math.max(0,S.bat-dt/cfg.bat);
  if(S.bat<18&&!S.ev.lowbat){S.ev.lowbat=1;toast("손전등이 깜빡인다… 수납장에서 건전지를 찾자");}
  if(!p.hid)move(dt);else{S.run=false;S.sta=Math.min(100,S.sta+dt*.02);if(S.sta>35)S.exh=false;}
- if(cfg.ev)cfg.ev();if(S.state!=="play")return;
+ if(cfg.ev&&(!DEV||dev.ev))cfg.ev();if(S.state!=="play")return;
+ if(DEV&&!dev.mon&&S.m&&!S.m.dev){S.m=null;S.hunt=null;}
  if(S.hunt&&!p.hid&&S.time>=S.hunt.until){caught(`${Math.round(S.hunt.len/1000)}초 안에 숨지 못했다. 등 뒤에서 ${cfg.mon.who}에게 붙잡혔다.`);return;}
  if(S.glimpse&&(S.time>S.glimpse.until||dist(S.glimpse,p)<=1))S.glimpse=null;
  if(S.ringUntil>S.time&&S.time>=S.nextRing&&cfg.phone){S.nextRing=S.time+3200;const[fx2,fy2]=cfg.phone;sfx.ring(.05*Math.max(.2,1-wdist(fx2,fy2)/30),panOf(fx2,fy2));}
  if(S.m)monTick(dt);
- else if(S.time>=S.respawnAt&&!S.noHide){if(p.hid)S.respawnAt=S.time+3000;else spawn(cfg.mon.creep?8:7,13,"roam");}
+ else if(S.time>=S.respawnAt&&!S.noHide&&(!DEV||dev.mon)){if(p.hid)S.respawnAt=S.time+3000;else spawn(cfg.mon.creep?8:7,13,"roam");}
  if(S.state!=="play")return;
  if(S.kid){const t=(S.time-S.kid.t0)/1100;if(t>=1){kid.visible=false;S.kid=null;}else kid.position.set(S.kid.ax+(S.kid.bx-S.kid.ax)*t,0,S.kid.az+(S.kid.bz-S.kid.az)*t);}
  S.amb-=dt;if(S.amb<=0){S.amb=(5000+rnd(9000)*(1-S.D*.5))/cfg.freq.amb;const r=Math.random();
@@ -968,6 +1039,7 @@ function loop(now){
   }
   const ui=!S.js&&S.state==="play";$("act").style.display=$("run").style.display=ui?"":"none";$("cross").style.display=ui&&!S.peek?"":"none";
  }else{ctx.clearRect(0,0,cw,ch);}
+ if(DEV){const dv=$("dev"),sh=!!S&&$("title").hidden&&$("over").hidden&&!kpOpen;if(dv.hidden===sh)dv.hidden=!sh;if(sh&&now-dlast>90){dlast=now;devDraw();}}
  requestAnimationFrame(loop);
 }
 try{document.fonts.load('40px "Nanum Brush Script"');document.fonts.load('700 30px "Noto Sans KR"');}catch(e){}

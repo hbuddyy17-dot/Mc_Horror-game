@@ -908,7 +908,10 @@ function spawn(lo,hi,mode){
  if(!c.length){S.respawnAt=S.time+5000;return false;}
  const[x,y]=c[rnd(c.length)];makeMon(x,y,mode);sfx.sting();S.shake=.08;S.D=Math.min(1,S.D+.05);
  setTimeout(()=>{if(S.m)sfx.laugh(panOf(x,y),.8,cfg.mon.id===2);},700);return true;}
-function despawn(quiet){S.m=null;S.hunt=null;const r=cfg.mon.resp;S.respawnAt=S.time+rr(r[0],r[1])*(S.final?.7:1);if(!quiet)toast("……기척이 사라졌다");}
+function despawn(quiet){S.m=null;S.hunt=null;const r=cfg.mon.resp;S.respawnAt=S.time+rr(r[0],r[1])*(S.final?.7:1);
+ /* 옷장 안에서 그것이 떠나면: 이제 나가도 된다고 분명히 알려 준다 */
+ if(S.p.hid){S.safeHid=true;S.peek=null;toast("……발소리가 완전히 멀어졌다. 이제 나가도 괜찮아.");setTimeout(()=>{tone(392,.9,"sine",.04);setTimeout(()=>tone(523,1.2,"sine",.035),260);},400);}
+ else if(!quiet)toast("……기척이 사라졌다");}
 function pickRoam(){const p=S.p,{d}=bfs(p.x,p.y),c=[];const near=Math.random()<.75;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(tile(x,y)==="."&&d[y][x]>=0&&(!near||d[y][x]>=2&&d[y][x]<=9))c.push([x,y]);return c.length?c[rnd(c.length)]:null;}
 /* 눈이 마주침: 0.75초 동안 정적과 응시, 그 다음 돌진 */
@@ -1081,7 +1084,7 @@ function hide(x,y){const p=S.p;
 function unhide(){const p=S.p;
  /* 숨어 있는 동안엔 절대 죽지 않는다: 그것이 문 앞에 있으면 문이 열리지 않을 뿐 */
  if(S.peek||(S.m&&S.m.mode==="linger"&&dist(S.m,p)<=2)){const n=performance.now();if(n>(S.blockT||0)){S.blockT=n+1400;sfx.latch();toast(S.peek?"……문이 열리지 않는다. 밖에서 무언가 붙잡고 있다.":"……아직 문 앞에 있다. 떠날 때까지 기다려.");}return;}
- p.hid=false;p.wx=p.x*TS+1;p.wz=p.y*TS+1;sfx.door();
+ p.hid=false;S.safeHid=false;p.wx=p.x*TS+1;p.wz=p.y*TS+1;sfx.door();
  if(S.m&&S.m.mode==="linger"){S.m.mode="roam";spotted();}
  else if(S.respawnAt<S.time+4000)S.respawnAt=S.time+4000;}
 function action(){au();
@@ -1528,6 +1531,8 @@ function render3D(now,dt){
  if(p.hid){const pk=S.peek,sl=ch*.1*(1+(pk&&pk.op||0)),jo=pk?(pk.jolt||0)*(Math.random()-.5)*12:0;
   ctx.fillStyle="#000";ctx.fillRect(0,0,cw,ch/2-sl+jo);ctx.fillRect(0,ch/2+sl+jo,cw,ch/2);ctx.fillStyle="rgba(60,34,22,.95)";ctx.fillRect(0,ch/2-sl-7+jo,cw,7);ctx.fillRect(0,ch/2+sl+jo,cw,7);
   if(pk&&pk.kind!=="eye")drawGesture(pk,now,sl,jo);
+  if(S.safeHid&&!S.m&&!pk){const a=.75+.2*Math.sin(now/400);ctx.textAlign="center";ctx.font='700 15px "Noto Sans KR",sans-serif';ctx.fillStyle=`rgba(190,255,215,${a})`;ctx.shadowColor="#000";ctx.shadowBlur=6;
+   ctx.fillText("그것이 사라졌다 — 이제 나가도 괜찮아",cw/2,ch/2+sl+32);ctx.font='600 12px "Noto Sans KR",sans-serif';ctx.fillStyle="rgba(230,240,235,.75)";ctx.fillText("조사 버튼(스페이스)으로 옷장에서 나가기",cw/2,ch/2+sl+52);ctx.shadowBlur=0;ctx.textAlign="start";}
   if(S.m&&S.m.mode==="linger"&&!pk){ctx.fillStyle="rgba(255,220,230,.85)";ctx.font='700 14px "Noto Sans KR",sans-serif';ctx.textAlign="center";ctx.fillText("……숨 참아. 그것이 떠날 때까지 나가지 마.",cw/2,ch/2+sl+30);ctx.textAlign="start";}}
  const vA=Math.min(.95,.4+S.D*.3+S.pulse*.22),v=ctx.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*.3,cw/2,ch/2,Math.max(cw,ch)*.65);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,`rgba(0,0,0,${vA})`);ctx.fillStyle=v;ctx.fillRect(0,0,cw,ch);
  if(S.ca>.05){const a=(.18+.14*Math.sin(now/150)+S.pulse*.1)*S.ca,r=ctx.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*.3,cw/2,ch/2,Math.max(cw,ch)*.65);r.addColorStop(0,"rgba(120,0,12,0)");r.addColorStop(1,`rgba(140,0,14,${a})`);ctx.fillStyle=r;ctx.fillRect(0,0,cw,ch);}

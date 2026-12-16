@@ -822,9 +822,9 @@ function startMusic(){if(!AC||MUS)return;
  const out=AC.createGain();out.gain.value=0;out.connect(BUS);
  const cv=AC.createConvolver(),len=Math.floor(AC.sampleRate*3.4),ir=AC.createBuffer(2,len,AC.sampleRate);
  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.8);}cv.buffer=ir;
- const wet=AC.createGain();wet.gain.value=.5;cv.connect(wet);wet.connect(out);
+ const wet=AC.createGain();wet.gain.value=.5;cv.connect(wet);wet.connect(out);const rv=cv;
  const mk=()=>{const g=AC.createGain();g.gain.value=0;g.connect(out);g.connect(cv);return g;};
- MUS={out,amb:mk(),ch:mk(),next:0,bar:0,cnext:0,cstep:0,ta:-1,tc:-1,to:-1,n:0};}
+ MUS={out,rv,amb:mk(),ch:mk(),next:0,bar:0,cnext:0,cstep:0,ta:-1,tc:-1,to:-1,n:0};}
 function mnote(dst,t,f,d,v,kind,det){const o=AC.createOscillator(),g=AC.createGain();if(det)o.detune.setValueAtTime(det,t);
  if(kind==="box"){o.type="sine";o.frequency.value=f;const o2=AC.createOscillator(),g2=AC.createGain();o2.type="sine";o2.frequency.value=f*3.98;if(det)o2.detune.setValueAtTime(det,t);
   g2.gain.setValueAtTime(.0001,t);g2.gain.exponentialRampToValueAtTime(v*.22,t+.004);g2.gain.exponentialRampToValueAtTime(.0001,t+.35);o2.connect(g2);g2.connect(dst);o2.start(t);o2.stop(t+.4);
@@ -846,6 +846,14 @@ function schedBar(sc,k,t){const b=sc.bars[k%sc.bars.length],bt=60/sc.bpm,bd=bt*s
  for(const[n,d]of b[1]){if(n&&!skip){const tw=sc.inst==="box"?Math.min(3.2,d*bt*2.2):d*bt*1.6;mnote(M,at+(Math.random()*.02),mf(n+sc.oct),tw,sc.inst==="box"?.07:.09,sc.inst,warp+(Math.random()-.5)*8);}at+=d*bt;}
  if(sc.inst==="box"&&k%4===3&&Math.random()<.5)mnote(M,t+bd*.66,mf(b[1][0][0]+sc.oct-12),bt*2,.04,"box",-30);  /* 태엽이 헛도는 낮은 음 */
  if(sc.whale&&Math.random()<.3){const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(70,t+bd);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+bd*.4);g.gain.exponentialRampToValueAtTime(.0001,t+bd);o.connect(g);g.connect(M);o.start(t);o.stop(t+bd+.05);}}
+/* 그것이 나타나기 약 4초 전: 음악이 가라앉고, 멀리서 낮은 종이 두 번 울린다 (항상 같은 소리) */
+function omen(){if(!S)return;S.omenUntil=S.time+5200;if(!AC||!MUS||!soundOn)return;const t=AC.currentTime+.05,dst=MUS.out;
+ for(const[k,at]of[[0,0],[1,1.7]]){const t0=t+at,f=k?82.4:98;
+  for(const[r,v,d]of[[1,.2,3.6],[2.02,.08,2.6],[2.76,.06,2],[5.4,.025,1.1]]){const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f*r;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(dst);g.connect(MUS.rv);o.start(t0);o.stop(t0+d+.05);}}
+ const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;s.loop=true;bp.type="bandpass";bp.Q.value=1.2;bp.frequency.setValueAtTime(180,t);bp.frequency.exponentialRampToValueAtTime(900,t+3.6);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+3.5);g.gain.exponentialRampToValueAtTime(.0001,t+3.9);s.connect(bp);bp.connect(g);g.connect(dst);s.start(t);s.stop(t+4);}
+/* 예고 뒤 4초 후에 등장 (숨어 있으면 나올 때까지 기다린다) */
+function summon(fn){omen();S.summon={at:S.time+4000,fn};}
 /* 추격: 낮은 반음 오스티나토 + 북 + 불협화음 현 */
 const CHB=[0,0,12,1,0,0,12,1,0,0,12,3,0,1,13,6];
 function schedChase(k,t){const r=CHROOT[cfg.n]||33,M=MUS.ch,e=60/152/2,i=k%16;
@@ -854,7 +862,7 @@ function schedChase(k,t){const r=CHROOT[cfg.n]||33,M=MUS.ch,e=60/152/2,i=k%16;
  if(i===0&&k%32===0){mnote(M,t,mf(r+12),e*16,.03,"str");mnote(M,t,mf(r+13),e*16,.024,"str");mnote(M,t,mf(r+19),e*16,.016,"str");}}
 function musicTick(){if(!MUS||!AC)return;const t=AC.currentTime;
  const play=!!(S&&cfg&&S.state==="play"&&!S.js),m=play?S.m:null,chase=!!(m&&["chase","final","qte"].includes(m.mode)),stare=!!(m&&m.mode==="stare");
- let a=play&&!stare?(chase?.12:1):0;if(play&&cfg.n===3&&m&&!chase&&dist(m,S.p)<9)a*=.3;   /* 엄마가 흥얼거릴 땐 음악이 숨죽인다 */
+ let a=play&&!stare?(chase?.12:1):0;if(play&&cfg.n===3&&m&&!chase&&dist(m,S.p)<9)a*=.3;if(play&&S.omenUntil>S.time)a*=.25;else if(play&&m&&!chase)a*=.6;a=Math.round(a*100)/100;   /* 엄마가 흥얼거릴 땐 음악이 숨죽인다 */
  const c=chase?1:0,o=soundOn?1:0;
  if(a!==MUS.ta){MUS.ta=a;MUS.amb.gain.setTargetAtTime(a*1.3,t,a>MUS.ta0?1.6:.35);MUS.ta0=a;}
  if(c!==MUS.tc){MUS.tc=c;MUS.ch.gain.setTargetAtTime(c*.9,t,c?.08:1.4);if(c&&MUS.cnext<t){MUS.cnext=t+.05;MUS.cstep=0;}}
@@ -871,7 +879,7 @@ function voice(f,d,v,p){if(!AC||!soundOn||v<.002)return;const t=AC.currentTime,o
 /* 자장가 (브람스, 퍼블릭 도메인) */
 const LUL=[[329.6,.5],[329.6,.5],[392,2],[329.6,.5],[329.6,.5],[392,2],[329.6,.5],[392,.5],[523.3,1],[493.9,1.5],[440,.5],[440,1],[392,1],[293.7,.5],[329.6,.5],[349.2,1],[293.7,1],[293.7,.5],[329.6,.5],[349.2,2],[293.7,.5],[349.2,.5],[493.9,.5],[440,.5],[392,1],[493.9,1],[523.3,2]];
 function hum(pf,vf,ok,n){let t=0;const b=.56;LUL.slice(0,n||LUL.length).forEach(([f,d])=>{const at=t;setTimeout(()=>{if(ok&&!ok())return;voice(f*.84*(1-Math.random()*.014),d*b*1.12,vf(),pf());},at*1000);t+=d*b;});return t*1000;}
-function startDrone(){if(!AC||drone)return;const g=AC.createGain();g.gain.value=0;g.connect(BUS);
+function startDrone(){return;if(!AC||drone)return;const g=AC.createGain();g.gain.value=0;g.connect(BUS);
  [41,43.6,82.5].forEach(f=>{const o=AC.createOscillator();o.frequency.value=f;o.type=f>80?"triangle":"sine";const og=AC.createGain();og.gain.value=f>80?.25:1;o.connect(og);og.connect(g);o.start();});
  const s=AC.createBufferSource();s.buffer=NB;s.loop=true;const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=180;const ng=AC.createGain();ng.gain.value=.6;s.connect(f);f.connect(ng);ng.connect(g);s.start();
  drone={g};}
@@ -898,7 +906,7 @@ const sfx={
  musicbox:p=>{[1319,1175,1047,988,1047,880,784,831].forEach((f,i)=>setTimeout(()=>tone(f*(1-i*.006),.9,"triangle",.03,f*.96,p),i*420));},
  drip:()=>tone(1500+Math.random()*400,.08,"sine",.03,700,Math.random()*2-1),
  splash:p=>noise(.7,.12,900,.6,"bandpass",p,.02),
- static:v=>noise(.35,v||.08,3500,.5,"highpass"),
+ static:v=>noise(.3,(v||.08)*.45,1400,.7,"bandpass"),
  buzz:()=>tone(120,.12,"square",.025),
  item:()=>{tone(392,.5,"sine",.08);setTimeout(()=>tone(370,.8,"sine",.07),220);},
  door:()=>{tone(230,.5,"sawtooth",.03,120);noise(.3,.05,600,2);},
@@ -912,7 +920,7 @@ const sfx={
  sniff:()=>{[0,140,280].forEach(d=>setTimeout(()=>noise(.1,.1,1500,1.5,"bandpass",0,.03),d));setTimeout(()=>noise(1.4,.07,520,1,"bandpass",0,.5),720);},
  drawer:p=>{noise(.55,.06,700,2,"bandpass",p,.2);setTimeout(()=>{tone(90,.15,"sine",.14,60,p);noise(.08,.08,300,1,"lowpass",p);},560);},
  tick:(hi,v)=>noise(.025,(v||.012)*2.2,hi?2100:1700,6,"bandpass",0,.002),
- beep:v=>tone(523,.32,"sine",(v||.04)*.55),
+ beep:v=>tone(330,.5,"sine",(v||.04)*.45),
  wbang:p=>{tone(62,.3,"sine",.9,34,p);noise(.22,.55,380,.8,"lowpass",p,.003);noise(.09,.16,2400,3,"bandpass",p,.002);tone(150,.08,"square",.05,80,p);},
  latch:()=>{noise(.035,.13,3200,6,"bandpass",0,.002);tone(900+Math.random()*300,.03,"triangle",.02);},
  yank:()=>{tone(120,.45,"sawtooth",.09,70);noise(.45,.3,900,1,"bandpass",0,.01);tone(260,.6,"sawtooth",.03,180);},
@@ -958,14 +966,13 @@ function sees(mx,my){const p=S.p,px=p.wx/TS,py=p.wz/TS,dx=mx-px,dy=my-py,d=Math.
  return{d,view,los:l};}
 
 /* ---------- 그것 ---------- */
-function makeMon(x,y,mode){const mc=cfg.mon;S.m={x,y,rx:x,ry:y,next:S.time+900,mode:mode||"roam",until:S.time+mc.dur,target:null,tw:0,twUntil:0,peekTried:false,fr:0,cur:mc.roam,lingerAt:0,lingerStart:0,frozen:false,heard:0};S.respawnAt=Infinity;S.ev.spawned=true;S.vert=S.time;}
+function makeMon(x,y,mode){const mc=cfg.mon;S.warnAt=0;S.summon=null;S.m={x,y,rx:x,ry:y,next:S.time+900,mode:mode||"roam",until:S.time+mc.dur,target:null,tw:0,twUntil:0,peekTried:false,fr:0,cur:mc.roam,lingerAt:0,lingerStart:0,frozen:false,heard:0};S.respawnAt=Infinity;S.ev.spawned=true;S.vert=S.time;}
 function spawn(lo,hi,mode){
  const{d}=bfs(S.p.x,S.p.y);const c=[];
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[y][x]>=lo&&d[y][x]<=hi)c.push([x,y]);
  if(!c.length)for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[y][x]>=4)c.push([x,y]);
  if(!c.length){S.respawnAt=S.time+5000;return false;}
- const[x,y]=c[rnd(c.length)];makeMon(x,y,mode);sfx.sting();S.shake=.08;S.D=Math.min(1,S.D+.05);
- setTimeout(()=>{if(S.m)sfx.laugh(panOf(x,y),.8,cfg.mon.id===2);},700);return true;}
+ const[x,y]=c[rnd(c.length)];makeMon(x,y,mode);S.shake=.05;S.D=Math.min(1,S.D+.05);return true;}
 function despawn(quiet){S.m=null;S.hunt=null;const r=cfg.mon.resp;S.respawnAt=S.time+rr(r[0],r[1])*(S.final?.7:1);
  /* 옷장 안에서 그것이 떠나면: 이제 나가도 된다고 분명히 알려 준다 */
  if(S.p.hid){S.safeHid=true;S.peek=null;toast("……발소리가 완전히 멀어졌다. 이제 나가도 괜찮아.");setTimeout(()=>{tone(392,.9,"sine",.04);setTimeout(()=>tone(523,1.2,"sine",.035),260);},400);}
@@ -974,7 +981,7 @@ function pickRoam(){const p=S.p,{d}=bfs(p.x,p.y),c=[];const near=Math.random()<.
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(tile(x,y)==="."&&d[y][x]>=0&&(!near||d[y][x]>=2&&d[y][x]<=9))c.push([x,y]);return c.length?c[rnd(c.length)]:null;}
 /* 눈이 마주침: 0.75초 동안 정적과 응시, 그 다음 돌진 */
 function spotted(){const m=S.m,mc=cfg.mon,len=mc.hide*(S.final?.88:1),pn=panOf(m.x,m.y);m.mode="stare";m.next=S.time+750;S.hunt={until:S.time+len+750,len};S.vert=S.time;S.flash=performance.now();S.dizzy=1;
- sfx.sting();sfx.tinnitus(.045,1.6);if(mc.id===1)sfx.rattle(pn,1.2);else if(mc.id===2)sfx.crack(pn,1.2);else sfx.laugh(pn,.9,1);S.shake=.06;S.D=Math.min(1,S.D+.06);toast(`눈이 마주쳤다 — ${Math.round(len/1000)}초 안에 숨어!`);
+ sfx.sting();S.shake=.06;S.D=Math.min(1,S.D+.06);toast(`눈이 마주쳤다 — ${Math.round(len/1000)}초 안에 숨어!`);
  if(!S.ev.firstSpot&&cfg.n===1){S.ev.firstSpot=1;setTimeout(()=>toast("8초 안에 옷장으로! 달리기 버튼 / Shift"),1600);}}
 function toLinger(){const m=S.m,p=S.p;m.mode="linger";m.target=[p.x,p.y];m.lingerAt=0;m.lingerStart=S.time;m.peekTried=false;S.hunt=null;}
 function monsterStep(){
@@ -982,8 +989,8 @@ function monsterStep(){
  if(m.mode==="stare"){m.mode="chase";sfx.roar(panOf(m.x,m.y));S.shake=.16;}
  if(m.mode==="roam"){
   if(S.time>m.until){despawn();return;}
-  if(mc.creep){tx=p.x;ty=p.y;}
-  else{if(S.noise&&S.noise.t!==m.heard&&S.time-S.noise.t<3000){m.target=[S.noise.x,S.noise.y];m.heard=S.noise.t;}
+  if(mc.creep&&!p.hid){tx=p.x;ty=p.y;m.target=null;}
+  if(!mc.creep||p.hid){if(S.noise&&S.noise.t!==m.heard&&S.time-S.noise.t<3000){m.target=[S.noise.x,S.noise.y];m.heard=S.noise.t;}
    if(!m.target||(m.x===m.target[0]&&m.y===m.target[1]))m.target=pickRoam();if(!m.target){despawn(true);return;}[tx,ty]=m.target;}
  }else if(m.mode==="chase"||m.mode==="final"){if(p.hid&&m.mode==="chase"){toLinger();return;}tx=p.x;ty=p.y;sp=m.mode==="final"?mc.final:mc.chase*(S.final?.92:1);if(S.run)sp=Math.min(sp,dist(m,p)>3?300:350);}
  else if(m.mode==="linger"){
@@ -996,10 +1003,7 @@ function monsterStep(){
  const s=nextStep(m,tx,ty);if(s){m.x=s[0];m.y=s[1];}else if(m.mode==="roam")m.target=null;
  m.cur=sp;m.fr^=1;
  if(m.mode!=="follow")sfx.mstep(Math.max(0,1-dist(m,p)/11)*.55,panOf(m.x,m.y));else if(Math.random()<.35)sfx.breath();
- if(mc.id===3&&Math.random()<.55)sfx.wheel(panOf(m.x,m.y),Math.max(0,1-dist(m,p)/12)*(m.mode==="follow"?.6:1));
- if(m.mode==="chase"&&Math.random()<.05)sfx.laugh(panOf(m.x,m.y),.6,mc.id===2);
- const near=Math.max(0,1-dist(m,p)/13),pn=panOf(m.x,m.y);
- if(near>0&&m.mode!=="follow"){if(mc.id===1&&Math.random()<.1)sfx.rattle(pn,near*.9);else if(mc.id===2&&Math.random()<.14)(Math.random()<.5?sfx.crack:sfx.gurgle)(pn,near);}
+ if(mc.id===3&&Math.random()<.3)sfx.wheel(panOf(m.x,m.y),Math.max(0,1-dist(m,p)/12)*(m.mode==="follow"?.6:1));
  if(Math.random()<.3){m.tw=(Math.random()-.5)*.5;m.twUntil=S.time+140;}
 }
 function monTick(dt){
@@ -1047,7 +1051,7 @@ const stalking=()=>!S.m&&((S.time>18000&&!S.ev.spawned)||S.D>.5);
 function stalkStep(){if(!stalking())return;
  setTimeout(()=>{if(S&&S.state==="play"&&!S.m)sfx.mstep(.07+S.D*.06,(Math.random()-.5)*.3);},230+rnd(50));
  if(!S.ev.stalkT){S.ev.stalkT=1;setTimeout(()=>toast("……발소리가 하나 더 들린다"),1600);}}
-function turnScare(){if(!stalking()||S.glimpse||S.time<S.turnG||Math.random()>.45)return;if(glimpse(3,2)){S.turnG=S.time+28000/cfg.freq.g;sfx.sting();S.shake=.06;}}
+function turnScare(){return;if(!stalking()||S.glimpse||S.time<S.turnG||Math.random()>.45)return;if(glimpse(3,2)){S.turnG=S.time+28000/cfg.freq.g;sfx.sting();S.shake=.06;}}
 
 /* ---------- 대화 ---------- */
 function say(lines,cb){queue=queue.concat(lines);if(cb)after=cb;showMsg();}
@@ -1141,10 +1145,10 @@ function hide(x,y){const p=S.p;
  if(S.hunt&&S.m){toLinger();toast("숨었다… 숨 참아");}else toast("숨을 죽였다 · 조사 버튼으로 나가기");}
 function unhide(){const p=S.p;
  /* 숨어 있는 동안엔 절대 죽지 않는다: 그것이 문 앞에 있으면 문이 열리지 않을 뿐 */
- if(S.peek||(S.m&&S.m.mode==="linger"&&dist(S.m,p)<=2)){const n=performance.now();if(n>(S.blockT||0)){S.blockT=n+1400;sfx.latch();toast(S.peek?"……문이 열리지 않는다. 밖에서 무언가 붙잡고 있다.":"……아직 문 앞에 있다. 떠날 때까지 기다려.");}return;}
+ if(S.peek||(S.m&&!S.m.dev&&(S.m.mode==="linger"?dist(S.m,p)<=2:Math.hypot(S.m.rx-p.x,S.m.ry-p.y)<1.6))){const n=performance.now();if(n>(S.blockT||0)){S.blockT=n+1400;sfx.latch();toast(S.peek?"……문이 열리지 않는다. 밖에서 무언가 붙잡고 있다.":"……아직 문 앞에 있다. 떠날 때까지 기다려.");}return;}
  p.hid=false;S.safeHid=false;p.wx=p.x*TS+1;p.wz=p.y*TS+1;sfx.door();
  if(S.m&&S.m.mode==="linger"){S.m.mode="roam";spotted();}
- else if(S.respawnAt<S.time+4000)S.respawnAt=S.time+4000;}
+ else{if(S.respawnAt<S.time+4000)S.respawnAt=S.time+4000;S.warnAt=0;if(S.summon&&S.summon.at<S.time+4000){omen();S.summon.at=S.time+4000;}if(S.pend&&S.pend.at<S.time+4000){omen();S.pend.at=S.time+4000;}}}
 function action(){au();
  if(!S||S.state!=="play"||kpOpen||S.js)return;
  if(S.qte){S.qte.p+=1;tone(80+S.qte.p*14,.08,"square",.05);noise(.08,.1,300,1,"lowpass");S.shake=.07;return;}
@@ -1158,7 +1162,7 @@ STAGES[0].inspect=(c,x,y)=>{
  switch(c){
  case"d":
   if(!S.items.has("kk")){S.items.add("kk");inv();sfx.item();
-   say(["서랍 안에 녹슨 작은 열쇠가 있다. 고리에 '부엌'이라고 적힌 종이가 매달려 있다.","열쇠를 집어 든 순간—","…등 뒤에서 아주 길게 숨을 들이쉬는 소리가 났다."],()=>{S.blackUntil=S.time+1900;sfx.buzz();setTimeout(()=>sfx.whisper(.3),300);S.pend={at:S.time+1600};});}
+   say(["서랍 안에 녹슨 작은 열쇠가 있다. 고리에 '부엌'이라고 적힌 종이가 매달려 있다.","열쇠를 집어 든 순간—","…등 뒤에서 아주 길게 숨을 들이쉬는 소리가 났다."],()=>{if(!S.ev.spawned&&!S.pend){S.blackUntil=S.time+1900;omen();S.pend={at:S.time+4000};}});}
   else say(["빈 서랍이다. 안쪽에 손톱으로 긁은 자국이 가득하다."]);return true;
  case"K":
   if(S.items.has("kk")){map[y][x]="D";dyn.remove(OBJ.k);sfx.door();say(["작은 열쇠로 부엌문을 열었다.","안에서 락스 냄새와, 썩은 냄새가 함께 밀려 나온다."]);}
@@ -1189,25 +1193,24 @@ STAGES[0].inspect=(c,x,y)=>{
  case"X":
   if(!S.ev.friend){S.ev.friend=1;setDrone(0,0,0);
    say(["옷장 문틈으로 긴 머리카락이 비어져 나와 있다.","안에서… 아주 작게 흐느끼는 소리가 난다.","문을 열었다.","누군가 무릎을 끌어안은 채 웅크리고 있다. 이쪽에 등을 보이고.","\"…민지야?\"","어깨에 손을 얹자, 고개가 천천히 돌아온다. 뒤로. 끝까지 뒤로.","그건 민지의 얼굴이 아니었다."],
-    ()=>{S.D=Math.min(1,S.D+.12);decal(x+1,y,"blood");jump(()=>{if(S.ev.spawned&&!S.m&&!S.final){spawn(5,9,"roam");toast("그것이 옷장에서 기어 나왔다");}else toast("……옷장 안은 비어 있다");},1100,-.6);});}
+    ()=>{S.D=Math.min(1,S.D+.12);decal(x+1,y,"blood");jump(()=>{if(S.ev.spawned&&!S.m&&!S.final&&!S.summon){summon(()=>{if(!S.m&&spawn(5,9,"roam"))toast("그것이 옷장에서 기어 나왔다");});toast("……옷장 안에서 무언가 움직였다");}else toast("……옷장 안은 비어 있다");},1100,-.6);});}
   else say(["다시는 열고 싶지 않다.","…문틈 사이로, 무언가 이쪽을 보고 있다."]);return true;
  case"V":
   if(!S.ev.tv){S.ev.tv=1;sfx.static(.1);say(["낡은 브라운관 텔레비전. 지직거리는 화면 너머로 아이들 노랫소리가 들린다.","'…착한 아이는… 깨어나지 않아요…'","잡음이 잠깐, 사람 얼굴 모양으로 뭉쳤다."],()=>{S.tvFace=S.time+700;sfx.static(.2);sfx.laugh(-.3,.7,1);});}
   else say(["화면에 글자가 떠 있다. '아직 자고 있어?'"],()=>{S.tvFace=S.time+250;sfx.static(.12);});return true;
  }return false;};
 STAGES[0].ev=()=>{const p=S.p,ev=S.ev,r=cfg.room(p.x,p.y);
- if(!ev.spawned&&!S.pend&&S.time>110000){S.pend={at:S.time+400};}
- if(!ev.beep&&S.time>70000&&!S.m){ev.beep=1;[0,950,1900].forEach(d=>setTimeout(()=>sfx.beep(.035),d));setTimeout(()=>toast("……삐— 삐— 어디선가 기계음이 들린다"),700);}
+ if(!ev.spawned&&!S.pend&&S.time>110000){omen();S.pend={at:S.time+4000};}
+ if(!ev.beep&&S.time>70000&&!S.m){ev.beep=1;setTimeout(()=>toast("……멀리서, 규칙적인 기계음이 들린 것 같다"),700);}
  if(!ev.knock&&S.time>9000){ev.knock=1;sfx.knock(-.7);S.D+=.04;setTimeout(()=>toast("……어딘가에서 누가 문을 두드린다"),900);}
  if(!ev.bed&&r==="bed"){ev.bed=1;setTimeout(()=>{if(S.stage!==0)return;sfx.slam(.6);S.shake=.08;S.D+=.06;decal(10,5,"txt","나가");decal(11,7,"hand");decal(9,8,"hand");},1400);}
- if(!ev.g1&&!S.m&&S.time>15000&&r==="hall"&&p.y<=8){ev.g1=1;glimpse();}
- if(!ev.study&&r==="study"){ev.study=1;setTimeout(()=>{sfx.whisper(-.5);toast("……찾았다");},600);}
- if(!ev.kitchen&&r==="kitchen"){ev.kitchen=1;sfx.creak();decal(17,9,"txt","뒤에");}
+ if(!ev.study&&r==="study"){ev.study=1;setTimeout(()=>toast("……찾았다"),600);}
+ if(!ev.kitchen&&r==="kitchen"){ev.kitchen=1;decal(17,9,"txt","뒤에");}
  if(!ev.living&&r==="living"){ev.living=1;setTimeout(()=>{sfx.musicbox(-.4);toast("……어디선가 오르골 소리가 난다");},900);}
  if(!ev.ring&&S.time>32000&&!S.m){ev.ring=1;S.ringUntil=S.time+24000;S.nextRing=S.time;setTimeout(()=>toast("……어디선가 전화벨이 울린다"),500);}
  if(S.final&&S.items.has("mp")&&!ev.vib&&S.time>S.finalAt+9000){ev.vib=1;sfx.vib();toast("꺼져 있던 민지의 휴대폰이 떨린다 — '같이 가'");}
  if(ev.spawned&&!ev.grin){ev.grin=1;for(const k in OBJ.port)OBJ.port[k].map=PORT[k][1];}
- if(S.pend&&S.time>=S.pend.at){S.pend=null;makeMon(7,3,"roam");S.m.target=[p.x,p.y];sfx.sting();setTimeout(()=>sfx.laugh(-.4,.9),600);S.shake=.1;S.D+=.1;S.m.next=S.time+1300;decal(8,3,"blood");decal(9,4,"blood");decal(9,5,"blood");decal(10,6,"blood");}
+ if(S.pend&&S.time>=S.pend.at&&!p.hid&&!queue.length){S.pend=null;if(!S.m){makeMon(7,3,"roam");S.m.target=[p.x,p.y];S.shake=.1;S.D+=.1;S.m.next=S.time+1300;decal(8,3,"blood");decal(9,4,"blood");decal(9,5,"blood");decal(10,6,"blood");}}
  /* 풍선은 안 볼 때만 따라온다 */
  if(S.time>S.balNext){S.balNext=S.time+9000+rnd(8000);const bx=balloon.position.x-p.wx,bz=balloon.position.z-p.wz;
   if(Math.abs(angDiff(Math.atan2(-bx,-bz),p.yaw))>1.1){const{d}=bfs(p.x,p.y),c=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[y][x]>=2&&d[y][x]<=4&&tile(x,y)===".")c.push([x,y]);if(c.length){const[x,y]=c[rnd(c.length)];balloon.position.set(x*TS+1,.9,y*TS+1);}}}
@@ -1230,22 +1233,21 @@ function finalSpawn(){const{d}=bfs(S.p.x,S.p.y),dO=bfs(12,13).d;let best=null,bv
 STAGES[1].inspect=(c,x,y)=>{
  if(c==="p"){map[y][x]=".";dyn.remove(OBJ["p"+x+","+y]);const i=S.photos;S.photos++;inv();sfx.item();S.noise={x,y,t:S.time};S.D=Math.min(1,S.D+.05);
   say(PHOTO[i],()=>{
-   if(i===2){S.blackUntil=S.time+2600;sfx.slam(0);setTimeout(()=>{sfx.splash(0);sfx.laugh(0,1,1);},900);S.m=null;S.hunt=null;S.pend={at:S.time+2500};}
-   else if(i===4){S.noHide=true;S.final=true;S.finalAt=S.time;OBJ.o.material=M.grateO;sfx.bang(-.5);setTimeout(()=>sfx.bang(.5),300);S.m=null;S.hunt=null;finalSpawn();sfx.roar(0);S.vert=S.time;}
-   else if(!S.m)S.respawnAt=Math.min(S.respawnAt,S.time+4000);});return true;}
+   if(i===2){S.blackUntil=S.time+2600;sfx.slam(0);S.m=null;S.hunt=null;S.summon=null;omen();S.pend={at:S.time+4000};}
+   else if(i===4){S.noHide=true;S.final=true;S.finalAt=S.time;OBJ.o.material=M.grateO;sfx.bang(-.5);S.m=null;S.hunt=null;S.p.hid=false;summon(()=>{finalSpawn();sfx.roar(0);S.vert=S.time;});}
+   else if(!S.m&&!S.summon&&!S.warnAt)S.respawnAt=Math.min(S.respawnAt,S.time+6000);});return true;}
  if(c==="O"){if(S.photos>=5)say(["배수구 철망이 열려 있다. 아래로 물이 빨려 들어간다.","숨을 크게 들이쉬고— 뛰어들었다."],()=>nextChapter(["물살에 휩쓸려 한참을 떨어졌다.","…일곱 살의 그날, 나를 건져 올린 건 엄마였다.","그날부터 엄마는 매일 밤 내 옆에서 잤다. 돌아가시는 날까지.","…카펫 냄새. 낡은 장미 벽지. 어디선가 알람이 울린다."]));
   else say(["배수구 철망. 단단히 잠겨 있다.","아래에서 누군가 숨 쉬는 소리가 들린다. 사진이 다 모이면… 열릴 것 같다."]);return true;}
  return false;};
 STAGES[1].ev=()=>{const p=S.p,ev=S.ev;
- if(!ev.pa&&S.time>10000){ev.pa=1;sfx.chime();setTimeout(()=>toast("『수영장 이용 시간이 끝났습니다. 남아 있는 어린이는…』"),900);setTimeout(()=>{sfx.whisper(0);toast("『…천장을 보지 마세요』");},4800);}
- if(!ev.first&&S.time>22000&&!S.m&&!S.final){ev.first=1;spawn(8,12,"roam");}
- if(!ev.leak&&S.time>55000&&!S.m){ev.leak=1;sfx.static(.12);setTimeout(()=>{sfx.beep(.05);setTimeout(()=>sfx.beep(.05),600);toast("『…선생님! 얘 입술이 파래져요!』 지훈이 목소리…?");},500);}
- if(!ev.head&&p.x>=9&&p.x<=16&&p.y>=5&&p.y<=10&&S.time>8000){ev.head=1;S.headT=S.time;sfx.splash(panOf(13,8));setTimeout(()=>sfx.whisper(0),800);}
+ if(!ev.pa&&S.time>10000){ev.pa=1;sfx.chime();setTimeout(()=>toast("『수영장 이용 시간이 끝났습니다. 남아 있는 어린이는…』"),900);setTimeout(()=>toast("『…천장을 보지 마세요』"),4800);}
+ if(!ev.first&&S.time>18000&&!S.m&&!S.final&&!S.summon){ev.first=1;summon(()=>{if(!S.m)spawn(8,12,"roam");});}
+ if(!ev.leak&&S.time>55000&&!S.m){ev.leak=1;setTimeout(()=>{toast("『…선생님! 얘 입술이 파래져요!』 지훈이 목소리…?");},500);}
+ if(!ev.head&&p.x>=9&&p.x<=16&&p.y>=5&&p.y<=10&&S.time>8000){ev.head=1;S.headT=S.time;sfx.splash(panOf(13,8));}
  if(S.headT){const t=(S.time-S.headT)/4500;phead.visible=t<1;phead.position.set(13*TS,-.6+Math.sin(Math.min(1,t)*Math.PI)*.9,8*TS);if(t>=1)S.headT=0;}
- if(S.pend&&S.time>=S.pend.at){S.pend=null;const dx=-Math.sin(p.yaw),dz=-Math.cos(p.yaw);let ok=false;
+ if(S.pend&&S.time>=S.pend.at&&!p.hid&&!queue.length){S.pend=null;if(!S.m){const dx=-Math.sin(p.yaw),dz=-Math.cos(p.yaw);let ok=false;
   for(let k=5;k>=3&&!ok;k--){const x=Math.floor((p.wx+dx*k*TS)/TS),y=Math.floor((p.wz+dz*k*TS)/TS);if(walk(x,y)&&los(p.wx/TS,p.wz/TS,x+.5,y+.5)){makeMon(x,y,"roam");ok=true;}}
-  if(!ok)spawn(3,6,"roam");if(S.m){S.m.next=S.time+1400;spotted();}}
- if(S.time>(ev.bangAt||30000)){ev.bangAt=S.time+16000+rnd(14000);const ws=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(map[y][x]==="W")ws.push([x,y]);const[bx,by]=ws[rnd(ws.length)];if(wdist(bx,by)<22)sfx.bang(panOf(bx,by));}
+  if(!ok)spawn(3,6,"roam");if(S.m){S.m.next=S.time+1400;spotted();}}}
  if(S.time>(ev.footAt||26000)){ev.footAt=S.time+22000+rnd(12000);const dx=-Math.sin(p.yaw),dz=-Math.cos(p.yaw);for(let k=2;k<=4;k++){const x=Math.floor((p.wx+dx*k*TS)/TS),y=Math.floor((p.wz+dz*k*TS)/TS);if(tile(x,y)==="."&&!S.decals[x+","+y])decal(x,y,"foot");}}
  if(S.final&&!ev.finalT){ev.finalT=1;toast("배수구(수영장 아래쪽)로 달려! Shift / 달리기");}
 };
@@ -1263,7 +1265,7 @@ STAGES[2].inspect=(c,x,y)=>{
  case"A":{map[y][x]=".";OBJ.alarm.forEach(o=>dyn.remove(o));S.alarmAt=null;const i=S.alarms;S.alarms++;inv();sfx.item();S.D=Math.min(1,S.D+.08);
   if(i<2)say([["토끼 모양 알람 시계. 초등학생 때 엄마가 사 준 것이다.","'엄마가 매일 깨워 줄 테니까, 이건 그냥 장식이야.' …엄마는 늘 그렇게 말했다.","끄는 순간— 집 전체가 숨을 크게 들이쉬었다."],["두 번째 알람. …병실에 있던 심박 모니터다.","엄마의 마지막 밤. 나는 보호자 의자에서 졸고 있었다. 이 소리가 길게 이어질 때까지.","끄자마자 위층에서 쿵, 쿵, 쿵. 무언가 네 발로 뛰어다닌다."]][i],()=>{setAlarm(...ALARMS[i+1]);toast("……다른 곳에서 알람이 울린다");sfx.knock(0);if(S.m)S.m.until=S.time+60000;else spawn(6,10,"roam");});
   else say(["마지막 알람. 내 휴대폰이다. 장례식 다음 날 아침에 맞춰 둔 알람.","그날 처음으로, 아무도 깨워 주지 않는 아침에 혼자 일어났다.","알람을 껐다. …조용하다. 너무 조용하다.","등 뒤에서, 아주 가까이서, 엄마 목소리가 들렸다.","『얘야. 일어나지 마. 여기 있으면 엄마가 매일 깨워 줄게.』","『…그래도 갈 거면, 뒤돌아보지 말고 네 방으로 가렴.』","『뒤돌아보면… 영원히 엄마랑 같이 있는 거야.』"],()=>{
-   S.final=true;S.finalAt=S.time;S.noHide=true;S.hunt=null;map[3][21]="D";dyn.remove(OBJ.k);sfx.door();momFollow();toast("내 방(오른쪽 끝)까지 걸어가. 절대 뒤돌아보지 마.");});return true;}
+   S.final=true;S.finalAt=S.time;S.noHide=true;S.hunt=null;S.m=null;map[3][21]="D";dyn.remove(OBJ.k);sfx.door();summon(()=>{S.finalAt=S.time;momFollow();toast("……바로 뒤에 엄마가 있다. 돌아보지 마.");});toast("내 방(오른쪽 끝)까지 걸어가. 절대 뒤돌아보지 마.");});return true;}
  case"Y":
   if(!S.final)say(["내 침대다. 아직 누울 때가 아니다.","…알람이 아직 울리고 있다."]);
   else say(["내 침대. 이불 속으로 들어가 눈을 꼭 감았다.","등 뒤에서 엄마가 이불을 덮어 준다. 어릴 때처럼.","『…그래. 잘 가, 우리 아기.』","그런데 이불 속에서, 차가운 손이 발목을 잡았다. 놓아줄 생각이 없다."],()=>startQte(()=>win()));return true;
@@ -1281,16 +1283,15 @@ STAGES[2].inspect=(c,x,y)=>{
  }return false;};
 STAGES[2].ev=()=>{const ev=S.ev;
  if(S.alarmAt&&S.time>(ev.alarmT||0)){ev.alarmT=S.time+1100;const[ax,ay]=S.alarmAt;sfx.alarm(.06*Math.max(.15,1-wdist(ax,ay)/40),panOf(ax,ay));}
- if(!ev.first&&S.time>15000&&!S.m&&!S.final){ev.first=1;spawn(9,14,"roam");}
+ if(!ev.first&&S.time>11000&&!S.m&&!S.final&&!S.summon){ev.first=1;summon(()=>{if(!S.m)spawn(9,14,"roam");});}
  if(!ev.ring&&S.time>45000&&!S.m){ev.ring=1;S.ringUntil=S.time+22000;S.nextRing=S.time;setTimeout(()=>toast("……전화벨이 울린다"),400);}
- if(S.time>(ev.callAt||20000)){ev.callAt=S.time+20000+rnd(15000);const L=["『얘야~ 어디 있니?』","『밥 먹자~』","『엄마 여기 있어』","『왜 숨어?』","『일어나지 마』"];toast(L[rnd(L.length)]);sfx.whisper(Math.random()*2-1);}
- if(!S.final&&S.time>(ev.blackAt||50000)){ev.blackAt=S.time+40000+rnd(25000);S.blackUntil=S.time+2400;sfx.slam(Math.random()-.5);setTimeout(()=>{if(S&&S.state==="play"&&!S.m)glimpse(3,2);},2500);}
- if(S.time>(ev.kidAt||12000)&&!S.kid){ev.kidAt=S.time+16000+rnd(12000);runKid();}
- if(S.final&&S.time>(ev.taunt||0)){ev.taunt=S.time+6000+rnd(4000);const L=["『돌아봐』","『엄마 얼굴 보고 싶지 않니?』","『얘야… 뒤에 있어』","『한 번만』"];toast(L[rnd(L.length)]);sfx.whisper(0);}
+ if(S.time>(ev.callAt||20000)){ev.callAt=S.time+20000+rnd(15000);const L=["『얘야~ 어디 있니?』","『밥 먹자~』","『엄마 여기 있어』","『왜 숨어?』","『일어나지 마』"];toast(L[rnd(L.length)]);}
+ if(S.time>(ev.kidAt||30000)&&!S.kid&&!S.m){ev.kidAt=S.time+45000+rnd(20000);runKid();}
+ if(S.final&&S.time>(ev.taunt||0)){ev.taunt=S.time+6000+rnd(4000);const L=["『돌아봐』","『엄마 얼굴 보고 싶지 않니?』","『얘야… 뒤에 있어』","『한 번만』"];toast(L[rnd(L.length)]);}
 };
 function runKid(){const p=S.p,dx=-Math.sin(p.yaw),dz=-Math.cos(p.yaw);
  for(let k=5;k>=3;k--){const cx=p.wx+dx*k*TS,cz=p.wz+dz*k*TS,x=Math.floor(cx/TS),y=Math.floor(cz/TS);if(!walk(x,y))continue;
-  const sx=Math.cos(p.yaw),sz=-Math.sin(p.yaw);S.kid={t0:S.time,ax:cx-sx*3,az:cz-sz*3,bx:cx+sx*3,bz:cz+sz*3};kid.visible=true;sfx.laugh(0,.4,1);return;}}
+  const sx=Math.cos(p.yaw),sz=-Math.sin(p.yaw);S.kid={t0:S.time,ax:cx-sx*3,az:cz-sz*3,bx:cx+sx*3,bz:cz+sz*3};kid.visible=true;return;}}
 
 /* ---------- 금고 ---------- */
 const keysEl=$("keys");
@@ -1318,7 +1319,7 @@ const DEATH={1:["뒤를 돌아본 순간, 찢어진 입이 바로 눈앞에 있�
  3:["\"잡았다, 우리 아기.\" 엄마가 나를 안았다. 아주 오래, 아주 꽉.","\"이제 알람 같은 거 없어. 엄마가 계속 재워 줄게.\"","병실 모니터의 소리가 길게, 끊기지 않고 이어졌다."]};
 function caught(msg){if(S.state!=="play")return;busTo(20000);
  if(DEV&&dev.god){S.qte=null;S.peek=null;S.hunt=null;if(S.m&&!S.m.dev)S.m=null;S.p.hid=false;toast("(무적) 원래는 여기서 사망: "+(msg||DEATH[cfg.n][0]).slice(0,34));return;}
-S.state="dying";S.qte=null;S.peek=null;S.hunt=null;queue=[];after=null;showMsg();setDrone(0,0,0);
+S.state="dying";S.qte=null;S.peek=null;S.hunt=null;S.summon=null;S.warnAt=0;queue=[];after=null;showMsg();setDrone(0,0,0);
  const L=DEATH[cfg.n],m=msg||L[rnd(L.length)],s0=S;
  setTimeout(()=>{if(S!==s0)return;jump(()=>{$("ovT").textContent="잡혔다";$("ovP").textContent=m+` — ${cfg.n}장 · ${cfg.name}`;$("retry").textContent=`다시 잠들기 · ${cfg.n}장부터`;showOver();},1500);},450);}
 function nextChapter(lines){say(lines,()=>{S.state="trans";setDrone(0,0,0);sfx.slam(0);const n=S.stage+1;save(n+1);setTimeout(()=>begin(n),900);});}
@@ -1346,9 +1347,9 @@ refreshTitle();
 /* ---------- 제작자 모드 (window.MANSION_DEV 가 있을 때만) ---------- */
 const ROOMKO={hall:"복도·홀",bed:"침실",living:"거실",study:"서재",kitchen:"부엌",pool:"수영장",lock:"탈의실",kid:"아이 방",liv:"거실",mine:"내 방",r1:"장미 방",r2:"그림 방",r3:"욕실",r4:"안방"};
 const NOTE={
- 1:["목표(게임에선 우측 상단, 여기선 왼쪽 위에 단계별로 뜸): 현관(E) 민지 쪽지 → 서재 금고(S) → 초상화 R·B·G 숫자 → 침실 서랍(d) 작은 열쇠(이때 그것 첫 등장, 안 집어도 110초 뒤 등장) → 부엌문(K)·쪽지(N) 순서 → 금고에서 현관 열쇠 → 현관 연타 → 2장","이야기: 엄마가 돌아가신 뒤 3년째 꾸는 구름 벽지 꿈. 지훈이 목소리가 전화(P)로 현실에서 새어 들어옴 (구급차, 맥박). 초상화 셋은 같은 여자(엄마)의 세 시기","건전지: 수납장(c) 두 곳에만 있고, 하나 쓰면 다른 빈 수납장에 다시 채워짐 (서랍 닫히는 소리 방향)","괴물 '그것': 흰 소복, 긴 생머리(물리로 흔들림), 헐렁한 소매. 고개가 갑자기 꺾임. 눈 마주치면 8초 안에 옷장(W). 숨으면 옷장 앞 5초 서성이다 사라짐. 옷장 제스처: 눈 · 문 쾅쾅 · 문틈 손가락 · 숙여서 들여다보기 · 손잡이 당기기 · 머리카락","이벤트: 휴대폰(F), 거울(M), 친구 옷장(X), 전화(P, 32초 후 울림), TV(V), 따라오는 풍선, 눈 벽(침실 서쪽 벽)"],
- 2:["이야기: 일곱 살 때 빠졌던 구민 수영장. 사진 다섯 장이 그날을 보여줌 (엄마가 건져 올림, 그 뒤로 엄마 옆에서만 잠)","목표: 사진 조각(p) 5개, 순서 무관. 3번째 = 정전 뒤 눈앞에 떨어짐(7초 타이머). 5번째 = 사물함 전부 잠김, 숨지 못하고 배수구(O)까지 도주 → 3장","괴물 '천장의 그것': 익사한 여자. 천장에 등을 붙이고 네 팔다리로 기어 다니며, 늘어진 목 끝 거꾸로 된 얼굴에서 젖은 머리카락이 바닥으로 늘어짐(물방울). 1장보다 빠름. 사물함(W) 7초. 제스처: 눈 · 쏟아지는 머리카락 · 손가락 · 문틈의 입 · 쾅쾅","이벤트: 안내 방송, 물에서 머리 올라옴, 사물함 쾅쾅, 앞쪽 젖은 발자국"],
- 3:["알람 3개 = 기억 셋(토끼 시계 · 엄마 병실 심박 모니터 · 장례식 다음 날 휴대폰). 엄마는 돌아다니며 자장가를 흥얼거리고, 쳐다보면 노래가 뚝 그침. 엔딩: 중환자실에서 깨어남 (민지 휴대폰 주웠으면 에필로그가 바뀜)","목표: 알람(A) 3개를 소리 듣고 하나씩 끄기 (끄면 다음 위치에 생김) → 3번째 후 엄마가 바로 뒤를 따라옴: 뒤돌아보면 즉사, 3초 넘게 멈추면 잡힘 → 내 방 침대(Y) 연타 → 엔딩","괴물 '엄마': 환자복, 짧은 회색 파마, 피가 든 수액 걸이를 끌고 다님(바퀴 삐걱임). 길게 늘어난 목이 천천히 흔들리고, 평소엔 눈 감고 웃으며 손짓하다 가까이서 쳐다보면 새까만 눈을 뜸. 쳐다보면 멈추고 안 보면 다가옴. 4.5칸 안에서 눈 마주치면 6초. 옷장 화살표 없음. 제스처: 문틈의 입(코앞에서 자장가) · 눈 · 숙여서 들여다보기 · 손잡이 · 손가락","이벤트: 가짜 옷장(Z), 거울(M), 엄마 전화(P), 정전, 그림자 아이, 엄마 목소리"]};
+ 1:["목표(게임에선 우측 상단, 여기선 왼쪽 위에 단계별로 뜸): 현관(E) 민지 쪽지 → 서재 금고(S) → 초상화 R·B·G 숫자 → 침실 서랍(d) 작은 열쇠(이때 그것 첫 등장, 안 집어도 110초 뒤 등장) → 부엌문(K)·쪽지(N) 순서 → 금고에서 현관 열쇠 → 현관 연타 → 2장","이야기: 엄마가 돌아가신 뒤 3년째 꾸는 구름 벽지 꿈. 지훈이 목소리가 전화(P)로 현실에서 새어 들어옴 (구급차, 맥박). 초상화 셋은 같은 여자(엄마)의 세 시기","건전지: 수납장(c) 두 곳에만 있고, 하나 쓰면 다른 빈 수납장에 다시 채워짐 (서랍 닫히는 소리 방향)","괴물 '그것': 흰 소복, 긴 생머리(물리로 흔들림), 헐렁한 소매. 고개가 갑자기 꺾임. 눈 마주치면 8초 안에 옷장(W). 숨으면 옷장 앞 5초 서성이다 사라짐. 옷장 제스처: 눈 · 문 쾅쾅 · 문틈 손가락 · 숙여서 들여다보기 · 손잡이 당기기 · 머리카락","이벤트: 휴대폰(F), 거울(M), 친구 옷장(X), 전화(P, 32초 후 울림), TV(V), 따라오는 풍선, 눈 벽(침실 서쪽 벽)","공통: 화면 아래 화살표 = 다음 목표 방향 + 남은 거리(m). 그것이 나타나기 4초 전, 음악이 확 줄고 낮은 종소리 두 번이 울림 (숨어 있으면 나올 때까지 등장 보류)"],
+ 2:["이야기: 일곱 살 때 빠졌던 구민 수영장. 사진 다섯 장이 그날을 보여줌 (엄마가 건져 올림, 그 뒤로 엄마 옆에서만 잠)","목표: 사진 조각(p) 5개, 순서 무관. 3번째 = 정전 + 경고음 4초 뒤 눈앞에 떨어짐(7초 타이머). 5번째 = 사물함 전부 잠김, 숨지 못하고 배수구(O)까지 도주 → 3장","괴물 '천장의 그것': 익사한 여자. 천장에 등을 붙이고 네 팔다리로 기어 다니며, 늘어진 목 끝 거꾸로 된 얼굴에서 젖은 머리카락이 바닥으로 늘어짐(물방울). 1장보다 빠름. 사물함(W) 7초. 제스처: 눈 · 쏟아지는 머리카락 · 손가락 · 문틈의 입 · 쾅쾅","이벤트: 안내 방송, 물에서 머리 올라옴, 앞쪽 젖은 발자국","공통: 화면 아래 화살표 = 다음 목표 방향 + 남은 거리(m). 그것이 나타나기 4초 전, 음악이 확 줄고 낮은 종소리 두 번이 울림 (숨어 있으면 나올 때까지 등장 보류)"],
+ 3:["알람 3개 = 기억 셋(토끼 시계 · 엄마 병실 심박 모니터 · 장례식 다음 날 휴대폰). 엄마는 돌아다니며 자장가를 흥얼거리고, 쳐다보면 노래가 뚝 그침. 엔딩: 중환자실에서 깨어남 (민지 휴대폰 주웠으면 에필로그가 바뀜)","목표: 알람(A) 3개를 소리 듣고 하나씩 끄기 (끄면 다음 위치에 생김) → 3번째 후 엄마가 바로 뒤를 따라옴: 뒤돌아보면 즉사, 3초 넘게 멈추면 잡힘 → 내 방 침대(Y) 연타 → 엔딩","괴물 '엄마': 환자복, 짧은 회색 파마, 피가 든 수액 걸이를 끌고 다님(바퀴 삐걱임). 길게 늘어난 목이 천천히 흔들리고, 평소엔 눈 감고 웃으며 손짓하다 가까이서 쳐다보면 새까만 눈을 뜸. 쳐다보면 멈추고 안 보면 다가옴. 4.5칸 안에서 눈 마주치면 6초. 옷장 화살표 없음. 제스처: 문틈의 입(코앞에서 자장가) · 눈 · 숙여서 들여다보기 · 손잡이 · 손가락","이벤트: 가짜 옷장(Z), 거울(M), 엄마 전화(P), 그림자 아이(그것이 없을 때만)","공통: 화면 아래 화살표 = 다음 목표 방향 + 남은 거리(m). 그것이 나타나기 4초 전, 음악이 확 줄고 낮은 종소리 두 번이 울림 (숨어 있으면 나올 때까지 등장 보류)"]};
 const TOG=[["mon","괴물 AI"],["ev","이벤트"],["god","무적"],["clip","벽 통과"],["fast","빠르게"]];
 const TCOL={"#":"#1c1420",".":"#cdbfd6",D:"#c9a06a",K:"#c0362c",W:"#3f7fd0",Z:"#9a5fe0",X:"#9a5fe0",E:"#38c070",O:"#38c070",Y:"#38c070","~":"#3f8fb3",I:"#7a7f89",b:"#8a8f99",k:"#8a8f99",t:"#8a8f99"};
 let dlast=0;
@@ -1438,6 +1439,21 @@ function glimpse(kmax,kmin){const p=S.p,dx=-Math.sin(p.yaw),dz=-Math.cos(p.yaw);
   for(let j=.5;j<k;j+=.5)if(!walk(Math.floor((p.wx+dx*j*TS)/TS),Math.floor((p.wz+dz*j*TS)/TS)))ok=false;
   if(ok&&(tile(x,y)==="."||tile(x,y)==="D")){S.glimpse={x,y,until:S.time+900};sfx.whisper(panOf(x,y));tone(50,1.4,"sine",.25,35);S.D=Math.min(1,S.D+.07);return true;}}
  return false;}
+/* 지금 목표가 있는 곳: 길을 따라가는 방향과 남은 거리 */
+const OBJT={door:"E",out:"E",safe:"S",code:"S",kk:"d",kdoor:"K",note:"N",drain:"O",bed:"Y",walk:"Y"};
+function findT(chs){const r=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(chs.includes(map[y][x]))r.push([x,y]);return r;}
+function navCalc(){const o=cfg.obj&&cfg.obj();S.nav=null;if(!o)return;const id=o[0];let ts;
+ if(id==="port")ts=findT("RBG").filter(([x,y])=>!S.seen[map[y][x]]);else if(id==="photo")ts=findT("p");else if(id==="alarm")ts=S.alarmAt?[S.alarmAt]:[];else ts=OBJT[id]?findT(OBJT[id]):[];
+ if(!ts.length)return;const p=S.p,{d,par}=bfs(p.x,p.y);let best=null,bd=1e9;
+ for(const[tx,ty]of ts){const c=walk(tx,ty)?[[tx,ty]]:DIRS.map(([dx,dy])=>[tx+dx,ty+dy]);for(const[x,y]of c)if(d[y]&&d[y][x]>=0&&d[y][x]<bd){bd=d[y][x];best={g:[x,y],t:[tx,ty]};}}
+ if(!best)return;const path=[];let c=best.g;while(c&&!(c[0]===p.x&&c[1]===p.y)){path.unshift(c);c=par[c[0]+","+c[1]];}
+ const px=p.wx/TS,py=p.wz/TS;let wp=best.t;for(let i=Math.min(path.length,7)-1;i>=0;i--){if(los(px,py,path[i][0]+.5,path[i][1]+.5)){wp=path[i];break;}}
+ if(!path.length)wp=best.t;S.nav={ang:Math.atan2(-(wp[0]+.5-px),-(wp[1]+.5-py)),m:Math.max(0,Math.round(Math.hypot(best.t[0]+.5-px,best.t[1]+.5-py)*.4+bd*TS)),here:bd===0};}
+function drawNav(now){const n=S.nav;if(!n)return;const a=angDiff(n.ang,S.p.yaw),x=cw/2,y=ch*.84,r=17;
+ ctx.save();ctx.translate(x,y);ctx.fillStyle="rgba(10,4,12,.45)";ctx.beginPath();ctx.arc(0,0,r+7,0,7);ctx.fill();ctx.strokeStyle="rgba(255,215,230,.35)";ctx.lineWidth=1.2;ctx.stroke();
+ ctx.rotate(-a);ctx.fillStyle=`rgba(255,226,236,${.8+.15*Math.sin(now/300)})`;ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(r*.62,r*.45);ctx.lineTo(0,r*.12);ctx.lineTo(-r*.62,r*.45);ctx.closePath();ctx.fill();ctx.restore();
+ ctx.save();ctx.textAlign="center";ctx.font='700 12px "Noto Sans KR",sans-serif';ctx.fillStyle="rgba(255,232,240,.9)";ctx.shadowColor="#000";ctx.shadowBlur=4;
+ ctx.fillText(n.here?"바로 앞 · 조사":`${n.m}m`,x,y+r+21);ctx.restore();}
 function nearestHide(){const p=S.p,{d}=bfs(p.x,p.y);let best=null,bd=1e9;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(map[y][x]==="W")for(const[dx,dy]of DIRS){const v=d[y+dy]&&d[y+dy][x+dx];if(v>=0&&v<bd){bd=v;best=[x,y];}}return best;}
 
@@ -1451,8 +1467,7 @@ function update(dt){
  S.dizzy=Math.max(0,S.dizzy-dt/(p.hid?650:S.hunt?1e12:6000));
  busTo(p.hid&&!S.peek?850:20000);
  S.near=S.m&&S.m.mode!=="follow"?clamp(1-dist(S.m,p)/6,0,1):0;
- if(S.near>0&&Math.random()<dt*.0028*S.near){S.flk=S.time+40+rnd(170);sfx.buzz();}
- if(S.time>S.ambT){if(cfg.n===2){S.ambT=S.time+500+rnd(1600);sfx.drip();}else if(cfg.n===3){S.ambT=S.time+(S.final?1000:1000);if(S.final)sfx.thump(.22);else{S.tk=!S.tk;sfx.tick(S.tk,.007+S.D*.007);}}else S.ambT=S.time+1e9;}
+ if(S.near>0&&Math.random()<dt*.0028*S.near){S.flk=S.time+40+rnd(170);}
  if(S.ev.objOn&&S.time>S.objT&&cfg.obj){S.objT=S.time+300;const o=cfg.obj();objMain(o[0],o[1]);
   objSide("ring",S.ringUntil>S.time&&!S.ev.answered&&cfg.phone?"어디선가 전화벨 — 받아 본다":null);
   objSide("bat",S.bat<25?"손전등이 꺼져 간다 — 수납장에서 건전지":null);}
@@ -1462,16 +1477,13 @@ function update(dt){
  if(S.glimpse&&(S.time>S.glimpse.until||dist(S.glimpse,p)<=1))S.glimpse=null;
  if(S.ringUntil>S.time&&S.time>=S.nextRing&&cfg.phone){S.nextRing=S.time+3200;const[fx2,fy2]=cfg.phone;sfx.ring(.05*Math.max(.2,1-wdist(fx2,fy2)/30),panOf(fx2,fy2));}
  if(S.m)monTick(dt);
- else if(S.time>=S.respawnAt&&!S.noHide&&(!DEV||dev.mon)){if(p.hid)S.respawnAt=S.time+3000;else spawn(cfg.mon.creep?8:7,13,"roam");}
+ else if(S.summon){if(S.time>=S.summon.at&&!p.hid&&!queue.length){const f=S.summon.fn;S.summon=null;f();}}
+ else if(S.respawnAt<Infinity&&!S.noHide&&(!DEV||dev.mon)){
+  if(!S.warnAt&&!p.hid&&S.time>=S.respawnAt-4000){S.warnAt=S.time;S.respawnAt=Math.max(S.respawnAt,S.time+4000);omen();}
+  if(S.warnAt&&S.time>=S.respawnAt){if(p.hid)S.respawnAt=S.time+1500;else{S.warnAt=0;spawn(cfg.mon.creep?8:7,13,"roam");}}}
  if(S.state!=="play")return;
  if(S.kid){const t=(S.time-S.kid.t0)/1100;if(t>=1){kid.visible=false;S.kid=null;}else kid.position.set(S.kid.ax+(S.kid.bx-S.kid.ax)*t,0,S.kid.az+(S.kid.bz-S.kid.az)*t);}
- S.amb-=dt;if(S.amb<=0){S.amb=(5000+rnd(9000)*(1-S.D*.5))/cfg.freq.amb;const r=Math.random();
-  if(r<.28)sfx.creak();else if(r<.42&&S.D>.15)sfx.knock(Math.random()*2-1);else if(r<.56&&S.D>.3)sfx.whisper(Math.random()*2-1);
-  else if(r<.65&&S.D>.35)sfx.musicbox(Math.random()*2-1);else if(r<.72&&S.D>.3)sfx.laugh(Math.random()*2-1,.35,1);else if(r<.8)sfx.drip();
-  else if(!S.m&&S.D>.2){const pn=Math.random()*2-1;for(let i=0;i<5;i++)setTimeout(()=>sfx.mstep(.12,pn),i*480);}}
- if(Math.random()<dt*(.00012+.0011*S.D+(S.bat<20?.004:0))){S.flk=S.time+70+rnd(230);sfx.buzz();}
- if(!S.m&&S.D>.3&&S.time>S.subNext&&Math.random()<dt*.0001*cfg.freq.sub){S.subNext=S.time+(22000+rnd(15000))/cfg.freq.sub;S.sub={until:performance.now()+80+rnd(60),kind:rnd(3)};sfx.buzz();}
- if(!S.m&&S.ev.spawned&&S.time>S.nextG&&S.D>.25){S.nextG=S.time+(40000+rnd(30000))/cfg.freq.g;glimpse();}
+ if(Math.random()<dt*(.00008+.0004*S.D+(S.bat<20?.004:0))){S.flk=S.time+70+rnd(230);}
  if(S.D>.3&&S.time>S.tvNext){S.tvNext=S.time+18000+rnd(20000);S.tvFace=S.time+180;}
  if(S.final&&cfg.n===1&&S.time>S.decNext){S.decNext=S.time+6500;const WD=["가지마","같이 있자","여기야","히히","뒤에","나가지마"];
   for(let i=0;i<14;i++){const x=p.x+rnd(9)-4,y=p.y+rnd(9)-4;if(tile(x,y)==="."&&dist({x,y},p)>=2&&!S.decals[x+","+y]){decal(x,y,"txt",WD[rnd(WD.length)]);break;}}}
@@ -1570,7 +1582,6 @@ function render3D(now,dt){
   const wx=vis.sx*TS+1,wz=vis.sy*TS+1,d=Math.hypot(wx-cam.position.x,wz-cam.position.z),y0=MO.ceil?WH:0;
   const md=!m?"walk":m.frozen?"frozen":m.mode==="stare"?"stare":["chase","final","qte"].includes(m.mode)?"chase":"walk",pk=S.peek;
   RIG.tick(dt,{spd:m?vis.spd:0,mode:md,dip:pk&&pk.kind==="lean"?gestEnv(pk,350,650):0,awake:!!m&&((m.mode==="linger"&&dist(m,p)<=2)||(m.frozen&&d<7))});
-  if(RIG.ev==="twitch"&&m&&cfg.n===2&&Math.random()<.6)sfx.crack(panOf(m.x,m.y),Math.max(.15,1-d/14)*.6);
   if(now-RIG.last>(d>9?66:33)){RIG.last=now;RIG.draw();RIG.tex.needsUpdate=RIG.gt.needsUpdate=true;}
   mon.position.set(wx,y0,wz);monMat.rotation=0;mon.scale.set(MO.sc[0],MO.sc[1],1);
   const inCone=Math.abs(angDiff(Math.atan2(-(wx-cam.position.x),-(wz-cam.position.z)),p.yaw))<.55&&!black;
@@ -1604,6 +1615,7 @@ function render3D(now,dt){
    else{ctx.font=`${ch*.13}px "Nanum Brush Script",serif`;for(let i=0;i<18;i++)ctx.fillText(i%3?"일어나":"깨지마",(i*97%100)/100*cw,(i*53%100)/100*ch);}}
   ctx.restore();}
  if(S.hunt&&!p.hid)drawHunt(now);
+ else if(!p.hid&&!S.qte&&!queue.length&&S.state==="play"&&S.ev.objOn){if(now>(S.navT||0)){S.navT=now+250;navCalc();}drawNav(now);}
  if(S.qte)drawQte(S.qte,now);
  {const b=S.bat,x=12,y=12,w=30,h=13,low=b<20,off=low&&Math.floor(now/400)%2;ctx.save();ctx.globalAlpha=.8;ctx.strokeStyle=low?"#e33":"#f3d6e4";ctx.lineWidth=1.5;ctx.strokeRect(x,y,w,h);ctx.fillStyle=ctx.strokeStyle;ctx.fillRect(x+w,y+3,3,h-6);
   if(!off){ctx.fillStyle=low?"#e22":"#f3d6e4";ctx.fillRect(x+2,y+2,(w-4)*b/100,h-4);}

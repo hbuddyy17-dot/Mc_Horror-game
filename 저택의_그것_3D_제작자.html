@@ -1576,7 +1576,7 @@ function objMain(id,txt){OU.txt=txt;
  const s0=S;setTimeout(()=>{if(S!==s0||OU.id!==id||OU.el)return;OU.el=obEl(OU.txt,"",true);tone(587,.5,"sine",.03);setTimeout(()=>tone(880,.8,"sine",.025),170);},old?1100:250);}
 function objSide(key,txt){const e=OU.side[key];if(txt){if(!e)OU.side[key]=obEl(txt,"side");else if(e.textContent!==txt)e.textContent=txt;}else if(e){delete OU.side[key];obGone(e);}}
 
-function jump(cb,dur,rotn,v){S.js={t:0,dur:dur||1150,cb,rot:rotn||0,v:v||cfg.mon.face};busTo(20000);sfx.scream();setTimeout(()=>sfx.tinnitus(.022,2.4),dur||1150);queue=[];$("msg").style.display="none";}
+function jump(cb,dur,rotn,v){S.js={t:0,dur:dur||700,cb,rot:rotn||0,v:v||cfg.mon.face};busTo(20000);sfx.scream();setTimeout(()=>sfx.tinnitus(.022,2.4),dur||700);queue=[];$("msg").style.display="none";}
 /* 옷장 앞에서 그것이 하는 짓: 장마다 버릇이 다르고, 같은 짓을 연달아 하지 않는다 */
 const PK={1:{eye:2,hair:3,bang:2,fingers:2,lean:1,handle:1},2:{eye:2,hair:3,fingers:2,mouth:2,bang:1},3:{eye:3,mouth:2,lean:2,handle:2,fingers:2}};
 const PKDUR={eye:4300,bang:4200,fingers:4600,lean:4400,handle:3600,hair:4800,mouth:4200};
@@ -1774,9 +1774,9 @@ STAGES[2].inspect=(c,x,y)=>{
   else say(["내 침대. 이불 속으로 들어가 눈을 꼭 감았다.","멀리서 지훈이가 내 이름을 부른다. 몇 번이고.","등 뒤에서 그것이 속삭였다. 『…좋겠다. 너는 눈 감을 수 있어서.』","그런데 이불 속에서, 뼈만 남은 손이 발목을 잡았다. 긴 손톱이 살을 파고든다. 놓아줄 생각이 없다."],()=>startQte(()=>win()));return true;
  case"K":say(["내 방 문이다. 잠겨 있다.","문틈으로 알람 시계 초침 소리가 들린다. 알람을 다 끄면… 열릴까."]);return true;
  case"Z":
-  setDrone(0,0,0);say(["옷장 문을 열었다—"],()=>jump(()=>{toast("……안에 이미 누군가 있었다. 웃고 있었다.");sfx.laugh(0,1,1);S.D=Math.min(1,S.D+.1);},900,.4,1));return true;
+  setDrone(0,0,0);say(["옷장 문을 열었다—"],()=>jump(()=>{toast("……안에 이미 누군가 있었다. 웃고 있었다.");sfx.laugh(0,1,1);S.D=Math.min(1,S.D+.1);},600,.4,1));return true;
  case"M":
-  if(!S.ev.mirror){S.ev.mirror=1;say(["거울 속의 나는… 검은 혼례복을 입고 있다.","거울 속 내가 입 모양으로 말한다. '깨어나.'","거울 속 내 뒤 천장에, 뼈만 남은 무언가가 거꾸로 붙어 기어 와—","눈꺼풀 없는 새까만 두 눈. 한가운데 하얀 점 같은 동공이 나를 내려다보고, 그 밑의 입이 턱이 빠질 만큼 벌어졌다."],()=>jump(()=>toast("……"),1100,0,3));}
+  if(!S.ev.mirror){S.ev.mirror=1;say(["거울 속의 나는… 검은 혼례복을 입고 있다.","거울 속 내가 입 모양으로 말한다. '깨어나.'","거울 속 내 뒤 천장에, 뼈만 남은 무언가가 거꾸로 붙어 기어 와—","눈꺼풀 없는 새까만 두 눈. 한가운데 하얀 점 같은 동공이 나를 내려다보고, 그 밑의 입이 턱이 빠질 만큼 벌어졌다."],()=>jump(()=>toast("……"),700,0,3));}
   else say(["거울에 아무것도 비치지 않는다. 나조차."]);return true;
  case"P":
   if(S.ringUntil>S.time&&!S.ev.answered){S.ev.answered=1;S.ringUntil=0;setDrone(0,0,0);
@@ -1824,7 +1824,7 @@ function caught(msg){if(S.state!=="play")return;busTo(20000);
  if(DEV&&dev.god){S.qte=null;S.peek=null;S.hunt=null;if(S.m&&!S.m.dev)S.m=null;S.p.hid=false;toast("(무적) 원래는 여기서 사망: "+(msg||DEATH[cfg.n][0]).slice(0,34));return;}
 S.state="dying";S.qte=null;S.peek=null;S.hunt=null;S.summon=null;S.warnAt=0;queue=[];after=null;showMsg();setDrone(0,0,0);
  const L=DEATH[cfg.n],m=msg||L[rnd(L.length)],s0=S;
- setTimeout(()=>{if(S!==s0)return;jump(()=>{$("ovT").textContent="잡혔다";$("ovP").textContent=m+` — ${cfg.n}장 · ${cfg.name}`;$("retry").textContent=`다시 잠들기 · ${cfg.n}장부터`;showOver();},1500);},450);}
+ setTimeout(()=>{if(S!==s0)return;jump(()=>{$("ovT").textContent="잡혔다";$("ovP").textContent=m+` — ${cfg.n}장 · ${cfg.name}`;$("retry").textContent=`다시 잠들기 · ${cfg.n}장부터`;showOver();},850);},250);}
 function nextChapter(lines){say(lines,()=>{S.state="trans";setDrone(0,0,0);sfx.slam(0);const n=S.stage+1;save(n+1);setTimeout(()=>begin(n),900);});}
 function win(){S.state="win";setDrone(0,0,0);sfx.win();const s=Math.round((performance.now()-prog.t0)/1000),s0=S;
  $("ovT").textContent="깨어났다";$("ovP").textContent=`삐— 삐— 삐—. 알람이 아니었다. 중환자실 심박 모니터 소리였다. "깼어? 야, 깼어!" 지훈이가 울면서 웃고 있었다. 이틀 동안 깨어나지 못했다고 했다.${prog.t0?` (기록 ${Math.floor(s/60)}분 ${s%60}초)`:""}`;$("retry").textContent="처음부터 다시";showOver();
@@ -1899,7 +1899,7 @@ function devInit(){
   if(el.dataset.go)begin(+el.dataset.go);
   if(el.dataset.t){const k=el.dataset.t;dev[k]=!dev[k];if(S&&k==="mon"){if(!dev.mon&&S.m&&!S.m.dev){S.m=null;S.hunt=null;}if(dev.mon&&!S.m)S.respawnAt=Math.min(S.respawnAt,S.time+1500);}devTog();}
   const a=el.dataset.a;if(!a||!S||S.state!=="play"||S.js||S.qte||S.peek)return;
-  if(a==="show")devShow();else if(a==="chase")devChase();else if(a==="js")jump(()=>{},1150);else if(a==="peek")devPeek();
+  if(a==="show")devShow();else if(a==="chase")devChase();else if(a==="js")jump(()=>{},700);else if(a==="peek")devPeek();
   else if(a==="qte")startQte(()=>toast("연타 성공 — 실제 게임에선 여기서 다음 장으로"));else if(a==="intro"){queue=[];say(cfg.intro);}});
  $("dmap").addEventListener("click",e=>{if(!S||S.state!=="play")return;const c=$("dmap"),cs=c.width/W,x=Math.floor(e.offsetX/cs),y=Math.floor(e.offsetY/cs);
   if(!walk(x,y)&&!dev.clip){toast("벽·가구 칸 — 바로 옆 빈 칸을 눌러줘");return;}const p=S.p;p.hid=false;p.wx=x*TS+1;p.wz=y*TS+1;p.x=x;p.y=y;});

@@ -1660,7 +1660,7 @@ function action(){au();
  if(S.p.hid){unhide();return;}
  inspect();}
 
-/* ---------- 1장 · 꿈의 저택 ---------- */
+/* ---------- 1장 · 신부의 집 ---------- */
 STAGES[0].inspect=(c,x,y)=>{
  switch(c){
  case"d":
@@ -1726,7 +1726,7 @@ STAGES[0].obj=()=>{const ev=S.ev,it=S.items,n="RBG".split("").filter(k=>S.seen[k
  if(n<3)return["port",`초상화 뒤의 숫자를 찾는다 (${n}/3)`];
  if(!it.has("note"))return map[9][14]==="K"?(it.has("kk")?["kdoor","작은 열쇠로 부엌문을 연다"]:["kk","잠긴 부엌문의 열쇠를 찾는다 (침실)"]):["note","부엌에서 숫자의 순서를 알아낸다"];
  return["code",`금고를 연다 — 붉은 ${S.code.R} → 푸른 ${S.code.B} → 초록 ${S.code.G}`];};
-/* ---------- 2장 · 물에 잠긴 꿈 ---------- */
+/* ---------- 2장 · 인형의 집 ---------- */
 const PDESC={R:["붉은 배경의 초상화. 열 살쯤 된 여자아이가 하늘색 드레스를 입은 인형을 안고 있다.","아이도, 인형도, 입꼬리를 억지로 끌어올린 채 웃고 있다."],B:["푸른 배경의 초상화. 약혼 사진이다. 스무 살이 된 그 아이.","옆자리가 비어 있다. 입술을 꽉 다문 채, 웃지 않는다."],G:["초록 배경의 초상화. 혼례복 차림의 신부.","입이 양쪽 귀밑까지 찢어진 채 웃고 있다. 액자 아래 새긴 글씨: '웃는 신부에게 복이 온다'."]};
 const PHOTO=[["물에 젖은 사진 조각. 흑백 결혼사진의 귀퉁이다.","신부 발치에 하늘색 드레스 인형이 앉아 있다. 뒷면에 어린아이 글씨: '내 들러리 연이. 연이는 언제나 웃어.'"],["사진 조각. 신부의 얼굴 아래쪽이다.","입꼬리가 실로 꿰매 올린 것처럼 귀밑까지 당겨져 있다. 꿰맨 자리마다 피가 배어 나온다."],["사진 조각을 집어 든 순간—","모든 조명이 꺼졌다."],["사진 조각. 신랑 쪽이다. 얼굴은 물에 번져 보이지 않는다.","그런데 손목의 시계… 지난 생일에 지훈이가 사 준, 지금 내 손목에 있는 바로 그 시계다."],["마지막 조각. 사진이 완성됐다.","웃는 신부. 그 옆의 신랑은 나다. 지금 입은 옷 그대로, 지금 내 얼굴 그대로.","신부 뒤에 선 들러리는 하늘색 드레스의 도자기 인형. 금 간 얼굴의 반쪽이… 민지다.","—쿠르릉. 인형의 집 바닥, 배수구가 열리는 소리가 났다.","동시에 모든 인형 옷장 문이 쾅 닫혔다. 숨을 곳이 없다.","달려. 배수구로."]];
 function finalSpawn(){const{d}=bfs(S.p.x,S.p.y),dO=bfs(12,13).d;let best=null,bv=-1;
@@ -1756,7 +1756,7 @@ STAGES[1].ev=()=>{const p=S.p,ev=S.ev;
 };
 
 STAGES[1].obj=()=>S.final?["drain","배수구로 달려라 — 숨을 곳이 없다"]:["photo",`찢어진 결혼사진 조각을 모은다 (${S.photos}/5)`];
-/* ---------- 3장 · 기억의 집 ---------- */
+/* ---------- 3장 · 신혼집 ---------- */
 const ALARMS=[[2,12],[23,10],[11,2]];
 STAGES[2].init=()=>{setAlarm(...ALARMS[0]);};
 STAGES[2].obj=()=>!S.final?["alarm",`알람을 끈다 (${S.alarms}/3) — 소리를 따라가`]:cfg.room(S.p.x,S.p.y)==="mine"?["bed","침대에 눕는다"]:["walk","뒤돌아보지 말고 내 방으로 (오른쪽 끝)"];
@@ -1883,7 +1883,7 @@ function devDraw(){if(!S||!map)return;const c=$("dmap"),cs=Math.max(6,Math.floor
 function devInit(){
  const t=$("title");t.querySelector("h2").textContent="저택의 그것 · 제작자 모드";t.querySelector(".sub").textContent="플레이 말고, 둘러보기";
  $("ld").innerHTML="괴물 없음 · 무적 · 이벤트 꺼짐으로 시작한다. 오른쪽 패널의 맵을 누르면 그 칸으로 순간이동.<br>괴물, 점프스케어, 옷장 제스처(누를 때마다 다음 종류), 연타 장면은 버튼으로 하나씩 불러볼 수 있다.";
- t.querySelector(".row").innerHTML='<button class="big" data-ch="0">1장 · 꿈의 저택</button><button class="big" data-ch="1">2장 · 물에 잠긴 꿈</button><button class="big" data-ch="2">3장 · 기억의 집</button>';
+ t.querySelector(".row").innerHTML='<button class="big" data-ch="0">1장 · 신부의 집</button><button class="big" data-ch="1">2장 · 인형의 집</button><button class="big" data-ch="2">3장 · 신혼집</button>';
  t.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>begin(+b.dataset.ch));
  const d=document.createElement("div");d.id="dev";d.hidden=true;
  d.innerHTML=`<button id="dvT" class="hd">제작자 패널 접기</button><div id="dvB">

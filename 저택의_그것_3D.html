@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>저택의 그것</title>
-<meta name="claude:search" content="A three-chapter first-person 3D dreamcore horror game: a cloud-wallpapered dream mansion, flooded poolrooms with a creature crawling on the ceiling, and an endless childhood home where a towering four-legged mother creeps closer whenever you look away. Lock eyes with the monster and you have seconds to sprint into a wardrobe or die. Collect keys, photo pieces and ringing alarm clocks, manage stamina and a draining flashlight, and never look back. Plays in landscape on phones with a joystick, sprint and action buttons, or with WASD and Shift.">
+<meta name="claude:search" content="A three-chapter first-person 3D dreamcore horror game: a cloud-wallpapered dream mansion, flooded poolrooms with a creature crawling on the ceiling, and an endless childhood home where a towering, grinning mother crawls closer along floors, walls and ceilings whenever you look away. Lock eyes with the monster and you have seconds to sprint into a wardrobe or die. Collect keys, photo pieces and ringing alarm clocks, manage stamina and a draining flashlight, and never look back. Plays in landscape on phones with a joystick, sprint and action buttons, or with WASD and Shift.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&family=Nanum+Myeongjo:wght@800&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -357,12 +357,13 @@ function paintPortrait(k,grin){const c=cv(256,340),g=c.getContext("2d");
 
 /* 옷장 틈으로 들여다보는 사실적인 눈 */
 function eyeKit(v){
- const skinC=v===2?["#c9d3d6","#8d9aa0","#3a464c"]:v===3?["#e6d8cc","#b39886","#4e3c33"]:["#e2dbd2","#a69e94","#4a443e"];
+ const skinC=v===2?["#c9d3d6","#8d9aa0","#3a464c"]:v===3?["#8c7365","#5a463c","#1e1612"]:["#f1efeb","#d2cdc7","#4f4a46"];
  const sk=cv(1000,460),g=sk.getContext("2d");
  g.fillStyle=rgr(g,480,210,40,560,[[0,skinC[0]],[.55,skinC[1]],[1,skinC[2]]]);g.fillRect(0,0,1000,460);
  blob(g,500,60,480,120,[[0,"rgba(20,10,10,.45)"],[1,"rgba(20,10,10,0)"]]);
  blob(g,500,330,300,90,[[0,v===2?"rgba(60,50,90,.5)":"rgba(70,30,40,.45)"],[1,"rgba(70,30,40,0)"]]);
  blob(g,500,215,330,170,[[0,"rgba(15,6,6,.55)"],[.6,"rgba(15,6,6,.25)"],[1,"rgba(15,6,6,0)"]]);
+ if(v===3){blob(g,500,215,300,150,[[0,"rgba(8,3,2,.9)"],[.7,"rgba(8,3,2,.5)"],[1,"rgba(8,3,2,0)"]]);g.strokeStyle="rgba(20,10,6,.5)";g.lineWidth=2.5;for(let i=0;i<9;i++){g.beginPath();g.ellipse(500,215,300+i*26,150+i*16,0,0,7);g.stroke();}}
  g.strokeStyle="rgba(40,20,20,.25)";g.lineWidth=2;for(let i=0;i<6;i++){g.beginPath();g.moveTo(745,200+i*14-30);g.quadraticCurveTo(820,190+i*22-40,900,210+i*30-60);g.stroke();}
  for(let i=0;i<5;i++){g.beginPath();g.moveTo(330,300+i*10);g.quadraticCurveTo(500,345+i*12,690,300+i*10);g.stroke();}
  speck(g,0,0,1000,460,26000,.16);
@@ -375,7 +376,7 @@ function eyeKit(v){
  b.lineCap="round";for(let i=0;i<46;i++){const side=i%2?1:-1;let x=side>0?600:0,y=60+Math.random()*200;b.strokeStyle=`rgba(${150+rnd2(60)},10,${20+rnd2(20)},${.25+Math.random()*.4})`;b.lineWidth=.6+Math.random()*2.2;b.beginPath();b.moveTo(x,y);
   for(let j=0;j<5;j++){x-=side*(20+Math.random()*30);y+=(Math.random()-.5)*26;b.lineTo(x,y);if(Math.random()<.3){b.moveTo(x,y);b.lineTo(x-side*15,y+(Math.random()-.5)*30);b.moveTo(x,y);}}b.stroke();}
  blob(b,40,160,60,50,[[0,"rgba(200,90,90,.7)"],[1,"rgba(200,90,90,0)"]]);
- const iris=cv(400,400),r=iris.getContext("2d"),C=200,RR=192,P=v===2?{a:"#e3edf2",b:"#8ea8b8",c:"#34495a",l:"225,238,248",d:"10,22,32"}:v===3?{a:"#ff8a6a",b:"#d0141f",c:"#560008",l:"255,150,130",d:"45,0,6"}:{a:"#f2f3f0",b:"#b8bebd",c:"#5d6466",l:"250,252,250",d:"40,44,46"};
+ const iris=cv(400,400),r=iris.getContext("2d"),C=200,RR=192,P=v===2?{a:"#e3edf2",b:"#8ea8b8",c:"#34495a",l:"225,238,248",d:"10,22,32"}:v===3?{a:"#7a6250",b:"#43342a",c:"#1a120c",l:"160,130,100",d:"10,6,4"}:{a:"#f2f3f0",b:"#b8bebd",c:"#5d6466",l:"250,252,250",d:"40,44,46"};
  r.fillStyle=rgr(r,C,C,RR*.1,RR,[[0,P.a],[.3,P.b],[.78,P.c],[.94,"#1a0204"],[1,"rgba(0,0,0,0)"]]);r.beginPath();r.arc(C,C,RR,0,7);r.fill();
  /* 방사형 홍채 섬유 수천 가닥 */
  r.lineCap="round";for(let i=0;i<2600;i++){const a=Math.random()*Math.PI*2,r0=RR*(.14+Math.random()*.1),r1=RR*(.5+Math.random()*.46),w=(Math.random()-.5)*.06,lt=Math.random()<.55;
@@ -391,8 +392,8 @@ function drawEyeReal(c,kit,cx,cy,sc,gx,gy,open,pupil,now){
  c.save();c.translate(cx,cy);c.scale(sc,sc);c.drawImage(kit.sk,-500,-230);
  const ew=250,eh=112*open,alm=()=>{c.beginPath();c.moveTo(-ew,8);c.bezierCurveTo(-ew*.55,-eh*1.35,ew*.45,-eh*1.4,ew,-eh*.1);c.bezierCurveTo(ew*.5,eh*1.05,-ew*.5,eh*1.0,-ew,8);c.closePath();};
  if(open>.04){c.save();alm();c.clip();c.drawImage(kit.ball,-300,-160);
-  const ix=gx*85,iy=gy*30+4;c.drawImage(kit.iris,ix-105,iy-105,210,210);
-  {const pr=(kit.v===3?19:kit.v===1?9:24)*pupil;c.fillStyle=rgr(c,ix,iy,pr*.8,pr*1.2,[[0,"#000"],[1,"rgba(0,0,0,0)"]]);c.beginPath();c.arc(ix,iy,pr*1.2,0,7);c.fill();}
+  const ix=gx*85,iy=gy*30+4,IR=kit.v===3?62:105;if(kit.v===1){c.fillStyle="#020101";c.fillRect(-300,-160,600,320);c.fillStyle=rgr(c,0,0,40,260,[[0,"rgba(0,0,0,0)"],[1,"rgba(40,10,12,.6)"]]);c.fillRect(-300,-160,600,320);}else c.drawImage(kit.iris,ix-IR,iy-IR,IR*2,IR*2);
+  if(kit.v!==1){const pr=(kit.v===3?9:24)*pupil;c.fillStyle=rgr(c,ix,iy,pr*.8,pr*1.2,[[0,"#000"],[1,"rgba(0,0,0,0)"]]);c.beginPath();c.arc(ix,iy,pr*1.2,0,7);c.fill();}
   c.fillStyle=lgr(c,0,-eh*1.2,0,eh*.3,[[0,"rgba(20,8,6,.85)"],[1,"rgba(20,8,6,0)"]]);c.fillRect(-ew,-eh*1.4,ew*2,eh*1.6);
   c.fillStyle=lgr(c,0,eh,0,eh*.4,[[0,"rgba(80,20,20,.35)"],[1,"rgba(80,20,20,0)"]]);c.fillRect(-ew,eh*.3,ew*2,eh);
   c.fillStyle="rgba(255,255,255,.9)";c.beginPath();c.roundRect?c.roundRect(ix-52,iy-44,26,18,5):c.rect(ix-52,iy-44,26,18);c.fill();
@@ -566,7 +567,7 @@ const STAGES=[
  walls:[[10,1,0,-1,"여기는 안전해"],[13,7,1,0,"깨어나지 마"],[3,1,0,-1,"자고 가"],[3,11,0,1,"엄마가 기다려"],[20,3,1,0,"너는 여기 와본 적 있어"],[18,11,0,1,"배고프지 않아?"],[8,10,-1,0,"뒤돌아보지 마"]],
  intro:["……머리가 울린다.","분명 민지, 지훈이랑 폐저택 현관에 들어섰는데.","벽에는 구름 벽지. 3년 동안 매일 밤 꿈에서 보던, 바로 그 벽지다.","공기가 분홍색으로 뿌옇다. 민지도, 지훈이도 보이지 않는다.","…또 그 꿈이다. 그런데 이번엔, 아무리 애써도 깨어나지지 않는다."],
  flavor:{b:["침대 시트가 축축하다. 아직… 따뜻하다.","이불 아래 무언가 누워 있던 자국이 있다. 사람보다 훨씬 길다.","베개에 긴 머리카락이 한 움큼 붙어 있다."],
-  k:["책들이 전부 거꾸로 꽂혀 있다.","펼쳐진 일기장. '그것은 머리카락 사이로 한쪽 눈만 내놓고 본다. 절대 그 눈을 마주 보지 마.' 다음 장은 손톱자국뿐이다.","낡은 육아일기. 엄마 글씨다. '우리 아기가 또 악몽을 꿨다. 천장에 누가 있대.'","책 사이에 끼워진 병원 영수증. 날짜가 3년 전, 엄마가 입원한 날이다."],
+  k:["책들이 전부 거꾸로 꽂혀 있다.","펼쳐진 일기장. '그것은 머리카락 사이로 한쪽 눈만 내놓고 본다. 그 눈엔 바닥이 없다. 절대 마주 보지 마.' 다음 장은 손톱자국뿐이다.","낡은 육아일기. 엄마 글씨다. '우리 아기가 또 악몽을 꿨다. 천장에 누가 있대.'","책 사이에 끼워진 병원 영수증. 날짜가 3년 전, 엄마가 입원한 날이다."],
   t:["식탁 위의 수프에서 아직 김이 오른다. …누가 끓였지?","접시마다 손대지 않은 음식. 의자는 모두 이쪽을 향해 돌려져 있다.","접시 하나에 내 이름이 적혀 있다. 어릴 때 글씨체로."]}},
 {n:2,name:"물에 잠긴 꿈",sub:"천장을 조심해. 사진 조각 다섯 개를 모아라",
  map:["########################","#c...W.#W.........#.W.p#","#......#..I....I..#....#","#..p...D..........D....#","#......#..I....I..#..W.#","###D####..........###D##","#.W....#..~~~~~~..#....#","#......D..~~~~~~..D..c.#","#..p...#..~~~~~~..#..p.#","#.W....#..~~~~~~..#.W..#","###D####..........###D##","#c.....#..I....I..#....#","#...W..D....p.....D..W.#","#......#..I....I..#....#","#.W....#....O....W#..c.#","########################"],
@@ -589,7 +590,7 @@ const STAGES=[
  freq:{g:2.2,sub:2.2,amb:2},
  walls:[[12,6,0,-1,"엄마 여기 있어","wallR"],[4,6,0,1,"왜 깨려고 해","wallR"],[20,6,0,-1,"자장자장"],[16,1,0,-1,"착한 아이는 자야지"],[24,8,1,0,"뒤에 있어","wallR"],[1,10,-1,0,"엄마가 다 보고 있어"],[24,2,1,0,"일어나","wallR"]],
  intro:["……익숙한 냄새. 된장찌개 냄새.","여긴 우리 집이다. 엄마랑 둘이 살던 집.","그런데 복도가 끝없이 길다. 벽지는 엄마가 좋아하던 장미 무늬.","어딘가에서 알람이 울린다. 삐— 삐— …저걸 다 끄면, 깰 수 있을까.","『얘야~ 일어났니?』","엄마 목소리다. 3년 전에 돌아가신, 엄마의."],
- flavor:{b:["동생 침대. 이불이 사람 모양으로 부풀어 있다. …나는 동생이 없는데.","베개 밑에 크레파스 그림. 천장까지 닿는 엄마와 웃고 있는 나. 엄마 다리가… 네 개다."],k:["앨범. 모든 사진에서 엄마 얼굴만 오려져 있다.","앨범 마지막 몇 장은 병원 사진이다. 엄마는 점점 말라 가고, 팔다리가 사진마다 조금씩 길어진다. 마지막 사진엔… 다리가 넷이다.","그림책 『착한 아이는 일찍 자요』. 마지막 장에 아이가 그려져 있지 않다."],t:["밥이 차려져 있다. 숟가락이 세 개. 네 번째 의자는 천장에 닿을 만큼 높다.","식탁 위 쪽지: '오늘도 늦잠 자면 엄마가 데리러 갈게'","식탁 아래에 누군가 웅크려 있던 자국. 손톱으로 '엄마는 멀리 있을 때 쳐다보면 멈춰'"]}}
+ flavor:{b:["동생 침대. 이불이 사람 모양으로 부풀어 있다. …나는 동생이 없는데.","베개 밑에 크레파스 그림. 천장까지 닿게 길쭉한 엄마와 웃고 있는 나. 엄마 입이… 얼굴보다 크다."],k:["앨범. 모든 사진에서 엄마 얼굴만 오려져 있다.","앨범 마지막 몇 장은 병원 사진이다. 엄마는 점점 말라 가고, 팔다리가 사진마다 조금씩 길어진다. 마지막 사진 속 엄마는… 바닥에 납작 엎드려 웃고 있다.","그림책 『착한 아이는 일찍 자요』. 마지막 장에 아이가 그려져 있지 않다."],t:["밥이 차려져 있다. 숟가락이 세 개. 네 번째 의자는 천장에 닿을 만큼 높다.","식탁 위 쪽지: '오늘도 늦잠 자면 엄마가 데리러 갈게'","식탁 아래에 누군가 웅크려 있던 자국. 손톱으로 '엄마는 멀리 있을 때 쳐다보면 멈춰'"]}}
 ];
 
 /* ---------- 정적 건물 ---------- */
@@ -758,6 +759,32 @@ function headPt1(u,v){const x=Math.cos(v)*Math.sin(u),y=Math.sin(v),z=Math.cos(v
  let sx=.094,sy=.128,sz=.112;if(y<-.15){const k=-y-.15;sx*=1-.42*k;sz*=1-.12*k;}if(y>.3)sz*=1+.06*(y-.3);
  if(Math.abs(x)>.6)sx*=.97;return[x*sx,y*sy,z*sz];}
 const G2=(a,b,sa,sb)=>Math.exp(-(a*a)/(sa*sa)-(b*b)/(sb*sb));
+/* 얼굴 표면 (조각과 데칼이 같은 면을 쓴다) */
+const F1={u0:-1.2,du:2.4,v0:-1.1,dv:1.58};
+function face1(u,v){const p=headPt1(u,v);let push=.006*G2(u,v-.22,.5,.07)+.007*G2(u,v+.03,.06,.1),c=[.97,.96,.94];
+ for(const s of[-1,1]){const e=G2(u-s*.34,v-.1,.17,.13);push-=.011*e;c=c.map(x=>x*(1-.1*e));push+=.004*G2(u-s*.58,v+.12,.14,.12);}
+ const sx=u/.84,vu=-.24+.24*sx*sx,inG=Math.abs(sx)<1&&v<vu+.02&&v>vu-.34*(1-sx*sx);if(inG)push-=.004;
+ const l=Math.hypot(p[0],p[1],p[2]),m=(l+push)/l;return{p:[p[0]*m,p[1]*m,p[2]*m],c};}
+function faceTex1(open){return ctx2(512,340,(g,W,H)=>{const X=u=>(u-F1.u0)/F1.du*W,Y=v=>(F1.v0+F1.dv-v)/F1.dv*H;
+ /* 눈: 바닥이 안 보이는 구멍 */
+ for(const s of[-1,1]){const x=X(s*.34),y=Y(.1),rx=.2/F1.du*W,ry=.16/F1.dv*H;g.save();g.translate(x,y);g.rotate(s*-.12);g.scale(1,ry/rx);
+  const gr=g.createRadialGradient(0,0,rx*.2,0,0,rx);gr.addColorStop(0,"rgba(0,0,0,1)");gr.addColorStop(.78,"rgba(4,2,2,1)");gr.addColorStop(.92,"rgba(25,10,10,.75)");gr.addColorStop(1,"rgba(40,20,20,0)");
+  g.fillStyle=gr;g.beginPath();g.arc(0,0,rx,0,7);g.fill();g.restore();}
+ /* 귀밑까지 찢어진 웃음 */
+ const th=open?.4:.27,up=s=>-.24+.24*s*s+(open?.02:0),lo=s=>up(s)-th*Math.pow(Math.max(0,1-s*s),.62),N=48,U=s=>s*.86;
+ g.beginPath();for(let i=0;i<=N;i++){const s=-1+2*i/N;g.lineTo(X(U(s)),Y(up(s)+.012*Math.sin(i*1.7)));}for(let i=N;i>=0;i--){const s=-1+2*i/N;g.lineTo(X(U(s)),Y(lo(s)-.01*Math.sin(i*2.3)));}g.closePath();
+ g.fillStyle="#030101";g.fill();g.lineJoin="round";g.lineWidth=5;g.strokeStyle="rgba(60,6,8,.85)";g.stroke();g.lineWidth=2;g.strokeStyle="rgba(10,0,0,.9)";g.stroke();
+ /* 입꼬리 끝이 살을 찢고 올라간 자국 */
+ for(const s of[-1,1]){g.strokeStyle="rgba(20,2,3,.9)";g.lineWidth=4;g.beginPath();g.moveTo(X(U(s)),Y(up(s)));g.quadraticCurveTo(X(U(s*1.1)),Y(up(s)+.06),X(U(s*1.17)),Y(up(s)+.1));g.stroke();}
+ /* 피: 아랫입술 양쪽에서 턱 밑까지 흘러내린다 */
+ const drip=(s,len,w,k)=>{const x0=X(U(s)),y0=Y(lo(s))-4,y1=y0+len*H;const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,"#9a0c10");gr.addColorStop(1,"#5c0507");g.fillStyle=gr;
+  g.beginPath();g.moveTo(x0-w,y0);for(let i=0;i<=12;i++){const t=i/12;g.lineTo(x0-w*(1-.55*t)+Math.sin(t*5+k)*3,y0+(y1-y0)*t);}g.arc(x0+Math.sin(5+k)*3,y1,w*.62,Math.PI,0,true);
+  for(let i=12;i>=0;i--){const t=i/12;g.lineTo(x0+w*(1-.55*t)+Math.sin(t*5+k)*3,y0+(y1-y0)*t);}g.closePath();g.fill();
+  g.fillStyle="rgba(255,190,190,.35)";g.fillRect(x0-w*.35,y0+6,1.5,(y1-y0)*.6);};
+ drip(-.62,open?.36:.3,9,1);drip(-.42,open?.2:.14,6,2.4);drip(.6,open?.4:.33,10,4);drip(.36,open?.16:.11,5,.7);if(open)drip(.05,.12,6,3.3);
+ /* 웃음 가장자리에 번진 피 */
+ g.globalCompositeOperation="source-atop";for(let i=0;i<40;i++){const s=(hs3(i*3.1)*2-1)*.95;g.fillStyle=`rgba(${110+rnd(60)},6,10,.35)`;g.beginPath();g.arc(X(U(s)),Y(lo(s))+rnd(6)-3,2+rnd(5),0,7);g.fill();}
+ g.globalCompositeOperation="source-over";});}
 B[1]=function(M,scene){const g=M.g;
  const skin=ph3({color:0xd2d6d4,map:T.skin1,shininess:10,specular:0x15181a}),skinV=ph3({map:T.skin1,vertexColors:true,shininess:12,specular:0x15181a});
  const gown=ph3({color:0xcfd1cd,map:T.gown,side:THREE.DoubleSide,shininess:3}),nail=ph3({color:0x3a3330,shininess:30,specular:0x222222});
@@ -778,20 +805,20 @@ B[1]=function(M,scene){const g=M.g;
  const neck=M.neck=new THREE.Group();neck.position.set(0,.5,.015);up.add(neck);const nm=mesh(limbG(.036,.03,.08,12),skin,neck);nm.scale.y=.13;
  const head=M.head=new THREE.Group();head.position.y=.12;neck.add(head);
  /* 얼굴: 움푹 꺼진 눈두덩, 마른 광대, 핏기 없는 입술 */
- const geo=sculpt([80,60],(u,v,d)=>{let p=headPt1(u,v),push=0,c=[.9,.92,.92];
-  push+=.016*G2(u,v+.06,.09,.16)*(v<.12?1:0)+.006*G2(u,v-.22,.5,.07);
-  for(const s of[-1,1]){const e=G2(u-s*.33,v-.08,.17,.13);push-=.018*e;c=c.map(x=>x*(1-.62*e));const b=G2(u-s*.3,v+.07,.16,.06);c=c.map((x,i)=>x*(1-[.25,.32,.22][i]*b));
-   push+=.006*G2(u-s*.55,v+.1,.14,.12);}
-  const lp=G2(u,v+.34,.2,.045);c=[c[0]*(1-.45*lp),c[1]*(1-.6*lp),c[2]*(1-.5*lp)];
-  const l=Math.hypot(p[0],p[1],p[2]),m=(l+push)/l;return{p:[p[0]*m,p[1]*m,p[2]*m],c};});
+ const geo=sculpt([88,66],(u,v)=>face1(u,v));
  const hm=mesh(geo,skinV,head);hm.position.y=.11;M.hm=hm;
+ /* 얼굴: 새하얀 맨얼굴 위에 텅 빈 검은 눈구멍 둘, 양쪽 귀밑까지 찢어진 시커먼 웃음, 입꼬리에서 흘러내리는 피 */
+ {const NU=60,NV=44,pos=[],uv=[],idx=[];for(let j=0;j<=NV;j++)for(let i=0;i<=NU;i++){const u=F1.u0+F1.du*i/NU,v=F1.v0+F1.dv*j/NV,P=face1(u,v).p;pos.push(P[0]*1.003,P[1]*1.003,P[2]*1.003);uv.push(i/NU,j/NV);}
+  for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const a=j*(NU+1)+i;idx.push(a,a+1,a+NU+1,a+1,a+NU+2,a+NU+1);}
+  const dg=new THREE.BufferGeometry();dg.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));dg.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));dg.setIndex(idx);dg.computeVertexNormals();
+  T.f1c=T.f1c||faceTex1(0);T.f1o=T.f1o||faceTex1(1);
+  M.fdec=mesh(dg,ph3({map:T.f1c,transparent:true,depthWrite:false,shininess:90,specular:0x080808,polygonOffset:true,polygonOffsetFactor:-2}),hm);}
  /* 탁하게 흐려진 하얀 눈: 핏발 선 흰자, 바늘 끝만 한 동공 */
  M.eyes=[];for(const s of[-1,1]){const u=s*.33,v=.08,e=mesh(ballG(.0175,16),ph3({map:T.irisW,shininess:110,specular:0xffffff}),hm);
-  const P=headPt1(u,v);e.position.set(P[0]*.84,P[1]*.98,P[2]*.84);e.rotation.y=u*.4;M.eyes.push(e);}
+  const P=headPt1(u,v);e.position.set(P[0]*.84,P[1]*.98,P[2]*.84);e.rotation.y=u*.4;e.visible=false;M.eyes.push(e);}
  /* 입: 평소엔 다물린 틈, 덮칠 땐 턱이 빠질 듯 세로로 벌어진다 */
- {const P=headPt1(0,-.34),mo=M.mouth=new THREE.Group();mo.position.set(P[0],P[1],P[2]+.002);_a.set(P[0]/.0088,P[1]/.0164,P[2]/.0125).normalize();mo.quaternion.setFromUnitVectors(_b.set(0,0,1),_a);hm.add(mo);M.mo=mo;M.moP=mo.position.clone();M.moN=_a.clone();
-  mesh(new THREE.CircleGeometry(.024,20),new THREE.MeshBasicMaterial({color:0x060203}),mo).scale.set(1,.22,1);
-  const tm=ph3({color:0xb8ad96,shininess:18});M.teeth=[];for(let i=0;i<7;i++){const tq=mesh(new THREE.BoxGeometry(.0055,.007,.004),tm,mo);tq.position.set(-.017+i*.0057,.0035,.002);M.teeth.push(tq);}}
+ {const P=face1(0,-.36).p,mo=M.mouth=new THREE.Group();mo.position.set(P[0],P[1],P[2]+.002);_a.set(P[0]/.0088,P[1]/.0164,P[2]/.0125).normalize();mo.quaternion.setFromUnitVectors(_b.set(0,0,1),_a);hm.add(mo);M.mo=mo;M.moP=mo.position.clone();M.moN=_a.clone();
+   M.teeth=[];}
  /* 머리카락: 정수리 가르마에서 얼굴 앞까지 빽빽하게, 허리까지 */
  const HE=[.1,.137,.13],an=[],side=[];for(let i=0;i<300;i++){const u=Math.PI*(hs3(i*2.3)*2-1),fr=Math.abs(u)<.75;let v=fr?.42+.95*hs3(i*7.1):-.25+1.6*hs3(i*7.1);
   if(!fr)v=Math.max(v,-.1);const vv=Math.min(v,1.5),r=1.01;M.hU=M.hU||[];M.hU.push([u,vv]);an.push(new V3(Math.cos(vv)*Math.sin(u)*HE[0]*r,Math.sin(vv)*HE[1]*r+.11,Math.cos(vv)*Math.cos(u)*HE[2]*r));side.push(fr?(u>0?1:-1):0);}
@@ -819,7 +846,7 @@ A[1]=function(M,dt,o){const t=M.t,spd=o.spd,ch=o.mode==="chase",st=o.mode==="sta
  _a.copy(o.cam);up.worldToLocal(_a);_a.sub(M.neck.position);const yaw=cl3(Math.atan2(_a.x,_a.z),-1.2,1.2),pit=cl3(-Math.atan2(_a.y-.25,Math.hypot(_a.x,_a.z)),-.6,.6);
  M.hy+=(yaw-M.hy)*Math.min(1,dt/(st?260:420));M.hp+=(pit-M.hp)*Math.min(1,dt/360);
  M.neck.rotation.set((1-M.st)*.42+M.hp*M.st-M.lean*.7+(ch?.25:0),M.hy*(.35+.65*M.st),(.22+M.st*.38)*(1-.6*M.aw)+M.twA*.5*(1-.7*M.aw)+Math.sin(t*.6)*.05,"YXZ");
- M.mouth.scale.set(1-.12*M.aw,1+5.8*M.aw,1);M.mo.position.copy(M.moP).addScaledVector(M.moN,.0065*M.aw);M.teeth.forEach(q=>q.visible=M.aw<.4);M.eyes.forEach(e=>e.scale.setScalar(1+.15*M.aw));
+ M.fdec.material.map=M.aw>.45?T.f1o:T.f1c;M.teeth.forEach(q=>q.visible=M.aw<.4);M.eyes.forEach(e=>e.scale.setScalar(1+.15*M.aw));
  /* 눈이 마주치면 오른쪽 앞머리가 귀 뒤로 넘어가 한쪽 눈이 드러나고, 덮칠 땐 양쪽이 다 갈라진다 */
  M.gap[0].r=.002+.05*M.st;M.gap[1].r=.002+.045*M.aw;
  /* 덮칠 때: 젖은 앞머리가 양옆으로 쫙 갈라져 귀 뒤로 넘어가고 얼굴 전체가 드러난다 */
@@ -881,73 +908,117 @@ A[2]=function(M,dt,o){const t=M.t,spd=o.spd,ch=o.mode==="chase",st=o.mode==="sta
  /* 머리끝과 치맛단에서 물이 뚝뚝 */
  const H=M.hair;for(let i=0;i<16;i++){if(M.dp[i*3+1]<-30||M.dv[i]===0||M.dp[i*3+1]<o.floor){const s=(i*5)%H.N,j=H.n,k=(s*(j+1)+j)*3;if(i%3===0){M.skirt.updateMatrixWorld(true);_a.set((Math.random()-.5)*.6,-.85,(Math.random()-.5)*.6);M.skirt.localToWorld(_a);M.dp.set([_a.x,_a.y,_a.z],i*3);}else M.dp.set([H.p[k],H.p[k+1],H.p[k+2]],i*3);M.dv[i]=-.2-Math.random()*.5;}
   M.dv[i]-=9.8*dt/1000;M.dp[i*3+1]+=M.dv[i]*dt/1000;}M.drops.geometry.attributes.position.needsUpdate=true;M.drops.material.opacity=.8*o.fade;};
-/* 3장 · 엄마: 천장에 닿을 만큼 높은, 네 개의 긴 다리 위에 얹힌 넓적하고 하얀 몸뚱이.
-   몸 한가운데 작고 붉은 눈 두 개, 그 밑에 말라붙은 사람 팔 한 쌍. 아랫배엔 검은 털이 늘어지고,
-   앞다리 끝은 손가락이 길게 갈라진 손, 뒷다리 끝은 새 발. 멀리서 쳐다보면 그 자세 그대로 멈춘다 */
-function bodyPt3(u,v){const x=Math.cos(v)*Math.sin(u),y=Math.sin(v),z=Math.cos(v)*Math.cos(u);
- let sx=.43*(1+.3*y),sy=y>0?.3:.42,sz=.33*(1-.3*Math.max(0,y));if(z>0)sz*=.8;
- /* 어깨: 위쪽 양 모서리가 허벅지로 이어지며 불룩 솟는다 */
- const sh=G2(Math.abs(x)-.85,y-.45,.3,.4);sx*=1+.12*sh;sy*=1+.25*sh;
- const lump=1+.03*Math.sin(u*7+1.3)*Math.sin(v*5+.4)+.015*Math.sin(u*17)*Math.cos(v*13);return[x*sx*lump,y*sy*lump,z*sz*lump];}
+/* 3장 · 엄마: 천장에 머리가 닿을 듯 길쭉하게 말라붙은 몸. 갈비뼈와 등뼈가 가죽 밑으로 다 드러나고,
+   작고 민둥한 머리엔 뼈만 남은 얼굴. 툭 불거진 동그란 두 눈, 귀밑까지 벌어진 누런 이빨 가득한 웃음.
+   숨어 있을 땐 꼿꼿이 서서 천천히 걸어 다니다가, 나를 보면 네 발로 엎드려 바닥·벽·천장을 가리지 않고 기어온다 */
+function headPt3(u,v){const x=Math.cos(v)*Math.sin(u),y=Math.sin(v),z=Math.cos(v)*Math.cos(u);
+ let sx=.08,sy=.13,sz=.1;if(y<0){const k=-y;sx*=1-.32*k;sz*=1-.1*k;}if(y>.35)sz*=1+.12*(y-.35);
+ return[x*sx,y*sy,z*sz];}
+const GR3={w:.84,up:s=>-.3+.22*s*s};
+function grLo(s,o){return GR3.up(s)-(.08+.26*o)*Math.pow(Math.max(0,1-s*s),.6);}
+function face3(u,v){const p=headPt3(u,v);let push=0,c=[.5,.4,.35];
+ for(const s of[-1,1]){const du=u-s*.36,dv=v-.15,e=G2(du,dv,.2,.17);push-=.024*e;c=c.map(x=>x*(1-.86*e));
+  /* 눈가를 겹겹이 감싼 주름 */
+  const rr=Math.hypot(du/.3,dv/.25),ring=Math.max(0,G2(du,dv,.36,.3)-e)*Math.max(0,Math.sin(rr*19));c=c.map(x=>x*(1-.32*ring));
+  push+=.007*G2(du,v-.37,.26,.07);push+=.009*G2(u-s*.63,v+.02,.14,.11);
+  const ch=G2(u-s*.5,v+.3,.17,.17);push-=.013*ch;c=c.map(x=>x*(1-.28*ch));
+  const nl=G2(u-s*(.24+(-.05-v)*.32),v+.17,.035,.2);c=c.map(x=>x*(1-.4*nl));
+  const ns=G2(u-s*.075,v+.165,.04,.03);c=c.map(x=>x*(1-.75*ns));}
+ push+=.022*G2(u,v+.02,.06,.16)+.01*G2(u,v+.14,.09,.05)+.006*G2(u,v+.82,.25,.12);
+ c=c.map(x=>x*(1-.2*Math.max(0,Math.sin(v*46))*G2(u,v-.52,.45,.14)));
+ /* 입 자리는 움푹 꺼지고 잇몸처럼 검붉다 */
+ const sa=Math.abs(u/GR3.w);if(sa<1.1){const s1=Math.min(1,sa),up=GR3.up(s1)+.035,lo=grLo(s1,1)-.035;if(v<up&&v>lo){const m=Math.min(1,(1.1-sa)*6);push-=.009*m;c=[c[0]*(1-.5*m),c[1]*(1-.68*m),c[2]*(1-.68*m)];}}
+ c=c.map(x=>x*(.9+.1*Math.sin(u*13+v*7)*Math.sin(u*5-v*11)));
+ const l=Math.hypot(p[0],p[1],p[2]),m=(l+push)/l;return{p:[p[0]*m,p[1]*m,p[2]*m],c};}
+const W3=[0,0,0,0,0,0].map(()=>new V3()),Q3=new THREE.Quaternion(),lp3=(a,b,t)=>a+(b-a)*t;
+function nrm3(P,out){return out.set(P[0]/.0064,P[1]/.0169,P[2]/.01).normalize();}
 B[3]=function(M,scene){const g=M.g;
- const skin=ph3({color:0xe4e0dc,map:T.skin3,shininess:7,specular:0x141414}),skinV=ph3({map:T.skin3,vertexColors:true,shininess:8,specular:0x141414});
- const legM=ph3({color:0xd9d5d0,map:T.skin3L,shininess:6,specular:0x111111}),dark=ph3({color:0x1b1514,shininess:4}),nail=ph3({color:0x2a2220,shininess:40,specular:0x333333});
- const bd=M.bd=new THREE.Group();bd.position.y=1.95;g.add(bd);
- const geo=sculpt([72,54],(u,v,d)=>{const p=bodyPt3(u,v);let push=0,c=[1,1,1];
-  /* 아래쪽은 검게 썩어 털로 덮인다 */
-  const fur=sm(-.05,-.45,v);c=c.map((x,i)=>x*(1-.86*fur));
-  /* 어깨 위쪽의 핏기 */
-  const fl=G2(Math.abs(u)-.75,v-.55,.5,.4);c=[c[0],c[1]*(1-.12*fl),c[2]*(1-.1*fl)];
-  /* 붉은 눈구멍 */
-  for(const s of[-1,1]){const e=G2(u-s*.17,v-.02,.1,.09);push-=.02*e;c=[c[0]*(1-.55*e),c[1]*(1-.85*e),c[2]*(1-.8*e)];}
-  /* 미간과 이마의 주름 */
-  const wr=Math.max(0,Math.sin(v*38))*G2(u,v-.22,.35,.12);c=c.map(x=>x*(1-.18*wr));
-  const l=Math.hypot(p[0],p[1],p[2]),m=(l+push)/l;return{p:[p[0]*m,p[1]*m,p[2]*m],c};});
- const hm=mesh(geo,skinV,bd);M.hm=hm;
- /* 붉은 눈: 젖은 유리알처럼 번들거리고, 어둠 속에서 희미하게 빛난다 */
- M.eyes=[];M.glow=[];for(const s of[-1,1]){const P=bodyPt3(s*.17,.02),e=mesh(ballG(.03,16),ph3({map:T.irisR,shininess:120,specular:0xffffff,emissive:0x2a0003}),hm);
-  e.position.set(P[0]*.93,P[1]*.93,P[2]*.93);e.rotation.y=s*.17;M.eyes.push(e);
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW(),color:0xff2030,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false,opacity:.5}));sp.scale.set(.12,.12,1);e.add(sp);M.glow.push(sp);}
- /* 정수리의 뻣뻣한 검은 털 */
- {const pts=[];for(let i=0;i<90;i++){const u=(hs3(i*3.3)-.5)*2.6,v=.35+.9*hs3(i*1.7),P=bodyPt3(u,v);const x=P[0],y=P[1],z=P[2],L=.05+.13*hs3(i*5.1),a=(hs3(i*8.3)-.5)*.9,b=(hs3(i*2.9)-.5)*.6;
-  pts.push(x,y,z,x+Math.sin(a)*L,y+Math.cos(a)*L*.9,z+b*L);}
-  const lg=new THREE.BufferGeometry();lg.setAttribute("position",new THREE.Float32BufferAttribute(pts,3));hm.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x0c0a0a})));}
- /* 눈 밑에 매달린 말라붙은 작은 팔 */
- M.arms=[-1,1].map(s=>({s,L:new Limb(bd,.17,.17,[.022,.018,.017,.012],skin,skin,[.024,.019,.013],[.2,.15]),H:new Hand(bd,skin,.75,{flen:1.7,fw:.8,nail})}));
- /* 입: 털 속에 세로로 길게 갈라진 틈, 양쪽 가장자리에 안쪽으로 휜 이빨 */
- {const P=bodyPt3(0,-.36),mo=M.mouth=new THREE.Group();mo.position.set(P[0],P[1],P[2]+.004);mo.rotation.x=-.35;hm.add(mo);M.mo=mo;
-  const gum=mesh(new THREE.CircleGeometry(.075,24),new THREE.MeshBasicMaterial({color:0x2a0608}),mo);gum.scale.set(.42,1,1);
-  const hole=mesh(new THREE.CircleGeometry(.07,24),new THREE.MeshBasicMaterial({color:0x020000}),mo);hole.scale.set(.3,.94,1);hole.position.z=.001;
-  const tm=new THREE.MeshLambertMaterial({color:0xcfc4ad,emissive:0x2a2418});M.teeth=[];
-  for(let i=0;i<16;i++){const s=i%2?1:-1,j=i>>1,y=-.058+j*.0166,w=.03*Math.sqrt(Math.max(0,1-(y/.07)**2)),tq=mesh(new THREE.ConeGeometry(.0045,.016,5),tm,mo);tq.position.set(s*w,y,.004);tq.rotation.z=s*Math.PI/2;M.teeth.push(tq);}}
- /* 다리 넷: 굵은 허벅지가 바깥으로 솟았다가, 가느다란 정강이가 바닥까지 */
- M.legs=[[-1,1],[1,1],[-1,-1],[1,-1]].map(([s,f],i)=>{const L=new Limb(g,1.0,1.5,[.125,.08,.052,.03],legM,legM,[.135,.062,.034],[.25,.2]);
-  const o={s,f,i,L,hip:new V3(s*.38,.16,f*.1),base:new V3(s*.52,0,f*.72),ph:(s*f>0?0:Math.PI)};
-  if(f>0)o.H=new Hand(g,legM,2.2,{flen:2.4,fw:.95,spread:1.5,nail});
-  else{const ft=o.ft=new THREE.Group();g.add(ft);for(const a of[-.55,0,.55]){const tq=mesh(limbG(.026,.005,.1,6),legM,ft);tq.scale.y=.3;tq.rotation.set(Math.PI/2-.12,a,0,"YXZ");}
-   const sp=mesh(limbG(.02,.004,.1,6),legM,ft);sp.scale.y=.12;sp.rotation.x=-Math.PI/2+.1;}
-  return o;});
- /* 아랫배의 검은 털 */
- const an=[];for(let i=0;i<240;i++){const u=(hs3(i*4.1)-.5)*5.4,v=-.25-1.1*hs3(i*6.7),P=bodyPt3(u,v);an.push(new V3(P[0],P[1],P[2]));}
- M.hair=new Hair3(scene,bd,an,{len:.4,n:6,w:.03,tex:1,col:0x2a2626,R:.12,shin:10,spec:0x050505,damp:.9});
- M.aw=0;M.low=0;};
-A[3]=function(M,dt,o){const t=M.t,fz=o.mode==="frozen",ch=o.mode==="chase",spd=o.spd,amp=Math.min(1,spd*1.4);
- M.aw+=((o.awake?1:0)-M.aw)*Math.min(1,dt/(o.awake?140:600));
- const glo=(.35+.45*M.aw+.1*Math.sin(t*2.3))*o.fade;M.glow.forEach(s=>s.material.opacity=glo);
- if(fz&&M.posed){M.hair.step(dt,o.cam);return;}
- M.ph+=dt/1000*(.3+spd*(ch?5.5:3.2));const ph=M.ph,bd=M.bd;
- M.low+=((Math.max(M.aw*.45,o.dip*.34)+(ch?.12:0))-M.low)*Math.min(1,dt/300);
- bd.position.y=1.95-M.low+Math.sin(ph*2)*.035*amp+Math.sin(t*.8)*.015;bd.position.z=M.aw*.25;
- bd.rotation.set(M.aw*.35+Math.sin(ph*2)*.03*amp+(ch?.12:0),0,Math.sin(ph)*.05*amp+Math.sin(t*.5)*.03);
- bd.updateMatrix();
- for(const L of M.legs){const p=ph+L.ph,fw=Math.sin(p)*.3*amp,lift=Math.max(0,Math.cos(p))*.22*amp;
-  _a.copy(L.hip).applyMatrix4(bd.matrix);_b.set(L.base.x,lift,L.base.z+fw);_c.set(L.s*.2,1,L.f*1.05);const e=L.L.set(_a,_b,_c);
-  if(L.H){L.H.pose(_d.copy(e),_e.set(L.s*.22,-.25+lift*.8,.95).normalize(),.55-.25*lift,L.s*-.5);}
-  else{L.ft.position.copy(e);L.ft.rotation.y=L.s*.25;}}
- for(const a of M.arms){_a.set(a.s*.11,-.15,.25);const r=M.aw;_b.set(a.s*(.06+.05*r),-.4+.26*r,.36+.32*r);_c.set(a.s,.3,0);const e=a.L.set(_a,_b,_c);
-  a.H.pose(e,a.L.d,.7-.55*r+.12*Math.sin(t*9+a.s),a.s*.4);}
- M.eyes.forEach(e=>e.scale.setScalar(1+.25*M.aw));M.mouth.scale.set(1+.7*M.aw,.6+.9*M.aw,1);
- M.hair.step(dt,o.cam);M.posed=1;};
+ const skin=ph3({color:0x4e3c34,map:T.skin3,shininess:22,specular:0x3a302a}),skinV=ph3({map:T.skin3,vertexColors:true,shininess:16,specular:0x241c18}),
+  nail=ph3({color:0x231a15,shininess:40,specular:0x333333}),toothM=new THREE.MeshLambertMaterial({color:0x857550}),
+  inner=new THREE.MeshBasicMaterial({color:0x080101,polygonOffset:true,polygonOffsetFactor:-3}),gum=ph3({color:0x3a120e,shininess:50,specular:0x332222,polygonOffset:true,polygonOffsetFactor:-1});
+ T.eye3=T.eye3||ctx2(256,128,(g2,w,h)=>{g2.fillStyle="#ece6da";g2.fillRect(0,0,w,h);veins(g2,w,h);const x=w*.25,y=h*.5,R=h*.12;
+  g2.fillStyle=rg(g2,x,y,R*.1,R,[[0,"#3a2f26"],[.55,"#4d3f33"],[.85,"#211913"],[1,"#050403"]]);g2.beginPath();g2.arc(x,y,R,0,7);g2.fill();
+  g2.fillStyle="#020101";g2.beginPath();g2.arc(x,y,h*.055,0,7);g2.fill();g2.fillStyle="rgba(255,255,255,.85)";g2.beginPath();g2.arc(x-R*.35,y-R*.35,h*.018,0,7);g2.fill();});
+ const sg=M.sg=new THREE.Group();g.add(sg);M.so=new V3();M.sr=0;M.sf=0;M.sfN=0;
+ const tor=M.tor=new THREE.Group();sg.add(tor);
+ /* 몸통: 꺼진 배, 가죽 밑으로 줄지어 드러난 갈비뼈, 등 한가운데 울퉁불퉁한 등뼈, 튀어나온 견갑골과 골반 */
+ {const pts=[[.001,-.012]];for(let i=0;i<=44;i++){const y=i/44*.7;let r;
+   const K=[[0,.085],[.07,.098],[.15,.09],[.24,.084],[.32,.1],[.42,.112],[.52,.116],[.59,.114],[.65,.095],[.7,.045]];r=.05;for(let j=0;j<K.length-1;j++)if(y>=K[j][0]&&y<=K[j+1][0]){const q=(y-K[j][0])/(K[j+1][0]-K[j][0]),q2=q*q*(3-2*q);r=K[j][1]+(K[j+1][1]-K[j][1])*q2;}
+   pts.push([Math.max(.02,r),y]);}pts.push([.001,.712]);
+  lathe(pts,40,skin,tor,(p)=>{const y=p.y,r=Math.hypot(p.x,p.z),a=Math.atan2(p.x,p.z),fr=Math.cos(a);let nr=r;
+   if(y>.3&&y<.56){const yy=y+.05*(1+Math.cos(a))/2;if(yy>.3&&yy<.58)nr+=.0085*Math.pow(Math.max(0,Math.sin((yy-.3)*Math.PI*12.5)),.7)*(1-.75*G2(a,0,.28,1))*(yy>.5?.5:1);}
+   if(fr>0)nr-=.022*fr*G2(0,y-.24,1,.07);
+   const bk=G2(Math.abs(a)-Math.PI,0,.2,1);nr+=bk*(.01+.007*Math.max(0,Math.sin(y*72)));
+   for(const s of[-1,1])nr+=.02*G2(a-s*2.35,y-.54,.35,.07);
+   if(y<.1)nr+=.008*Math.pow(Math.abs(Math.sin(a)),3);
+   const k=nr/Math.max(r,1e-4);p.x*=k*1.3;p.z*=k*.78;});}
+ for(const s of[-1,1]){const cl=mesh(limbG(.016,.012,.2,8),skin,tor);setSeg(cl,W3[0].set(s*.02,.63,.065),W3[1].set(s*.15,.61,.0));}
+ const nk=mesh(limbG(.033,.025,.15,10),skin,tor);setSeg(nk,W3[0].set(0,.64,.0),W3[1].set(0,.8,.03));
+ const head=M.head=new THREE.Group();head.position.set(0,.79,.03);tor.add(head);
+ const hm=M.hm=mesh(sculpt([100,76],(u,v)=>face3(u,v)),skinV,head);hm.position.set(0,.1,-.012);
+ /* 동그랗게 불거진 두 눈: 언제나 나를 따라 굴러간다 */
+ M.eyes=[];for(const s of[-1,1]){const P=face3(s*.36,.15).p,n=nrm3(P,W3[2]),e=mesh(ballG(.024,18),ph3({map:T.eye3,shininess:110,specular:0x777777}),hm);
+  e.position.set(P[0],P[1],P[2]).addScaledVector(n,-.007);M.eyes.push(e);}
+ /* 웃음: 잇몸 띠 + 시커먼 입속 + 윗니/아랫니 */
+ const NS=40,NR=3,strip=(mat)=>{const geo=new THREE.BufferGeometry(),pos=new Float32Array((NS+1)*(NR+1)*3),idx=[];for(let j=0;j<NR;j++)for(let i=0;i<NS;i++){const a=j*(NS+1)+i;idx.push(a,a+NS+1,a+1,a+1,a+NS+1,a+NS+2);}
+  geo.setAttribute("position",new THREE.BufferAttribute(pos,3));geo.setIndex(idx);const m=mesh(geo,mat,hm);m.frustumCulled=false;return m;};
+ M.lip=strip(gum);M.inn=strip(inner);M.mo=new THREE.Object3D();{const P=face3(0,-.36).p;M.mo.position.set(P[0],P[1],P[2]);}hm.add(M.mo);
+ const tg=new THREE.CylinderGeometry(.5,.34,1,7);tg.scale(1,1,.7);const tms=[0x8c7c58,0x7a6a48,0x95835c,0x5e5038,0x847050].map(c=>new THREE.MeshLambertMaterial({color:c}));M.tU=[];M.tL=[];
+ for(let i=0;i<22;i++){const s=-.93+1.86*i/21,f=Math.pow(1-s*s,.3),t=mesh(tg,tms[Math.floor(hs3(i*5.3)*5)],hm);t.scale.set(.0036*f+.001,(.012*f+.004)*(.8+.4*hs3(i*2.7)),.004);t.userData.s=s;M.tU.push(t);
+  const P=face3(s*GR3.w,GR3.up(s)-.06*f).p;t.position.set(P[0],P[1],P[2]).multiplyScalar(1.004);t.quaternion.setFromUnitVectors(W3[0].set(0,0,1),nrm3(P,W3[1]));}
+ for(let i=0;i<18;i++){const s=-.88+1.76*i/17,f=Math.pow(1-s*s,.3),t=mesh(tg,tms[Math.floor(hs3(i*3.9)*5)],hm);t.scale.set(.0034*f+.001,(.009*f+.003)*(.8+.4*hs3(i*1.9)),.004);t.rotation.order='XYZ';t.userData.s=s;M.tL.push(t);}
+ M.op=-1;
+ /* 팔: 무릎 아래까지 늘어지는 뼈마디 팔, 손가락은 손바닥의 두 배 */
+ M.arms=[-1,1].map(s=>({s,L:new Limb(sg,.52,.57,[.032,.022,.023,.016],skin,skin,[.03,.03,.02],[.16,.14]),H:new Hand(sg,skin,1.15,{flen:1.9,fw:.75,spread:.7,nail})}));
+ /* 다리: 막대처럼 가는 정강이, 길쭉한 맨발 */
+ M.legs=[-1,1].map(s=>{const L=new Limb(sg,.6,.63,[.046,.028,.029,.019],skin,skin,[.044,.04,.026],[.18,.16]);const ft=new THREE.Group();sg.add(ft);
+  const so=mesh(ballG(1,10),skin,ft);so.scale.set(.034,.022,.1);so.position.set(0,-.045,.05);
+  for(let i=0;i<5;i++){const tq=mesh(ballG(1,6),skin,ft),r=.0095-i*.0009;tq.scale.set(r,r*.8,r*2.4);tq.position.set(s*(.022-i*.011),-.056,.15-Math.abs(i-1)*.009);}
+  return{s,L,ft};});
+ M.aw=0;M.cr=0;};
+/* 붙어 기는 면: 0 바닥 · 1 천장 · 2 왼쪽 벽 · 3 오른쪽 벽 */
+function surf3(M,dt,o,ch){const near=Math.hypot(o.cam.x-M.g.position.x,o.cam.z-M.g.position.z)<2.6,okL=o.wl!=null&&o.wl<1.7,okR=o.wr!=null&&o.wr<1.7;
+ if(!ch||o.snap||!o.wh||near||M.aw>.3)M.sf=0;
+ else if(M.t>M.sfN){M.sfN=M.t+2+Math.random()*2.6;const c=[0,1,1];if(okL)c.push(2,2);if(okR)c.push(3,3);M.sf=c[Math.floor(Math.random()*c.length)];}
+ if(M.sf===2&&!okL||M.sf===3&&!okR)M.sf=0;
+ const wh=o.wh||3.4,tr=[0,Math.PI,-Math.PI/2,Math.PI/2][M.sf],tx=[0,0,-(o.wl||1),o.wr||1][M.sf],ty=[0,wh,wh*.47,wh*.47][M.sf];
+ const k=o.snap?1:Math.min(1,dt/240);let d=tr-M.sr;d=((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;M.sr+=d*k;M.so.x+=(tx-M.so.x)*k;M.so.y+=(ty-M.so.y)*k;
+ M.sg.rotation.set(0,0,M.sr);M.sg.position.set(M.so.x,M.so.y,0);}
+function grin3(M,o){const NS=40,NR=3,fill=(m,lip)=>{const P=m.geometry.attributes.position,a=P.array;let q=0;
+  for(let j=0;j<=NR;j++)for(let i=0;i<=NS;i++){const s=-1+2*i/NS,up=GR3.up(s)+lip,lo=grLo(s,o)-lip,v=up+(lo-up)*j/NR,F=face3(s*(GR3.w+lip*.8),v).p,k=lip?1.0015:1.003;a[q++]=F[0]*k;a[q++]=F[1]*k;a[q++]=F[2]*k;}
+  P.needsUpdate=true;m.geometry.computeVertexNormals();m.geometry.computeBoundingSphere();};
+ fill(M.lip,.03);fill(M.inn,0);
+ for(const t of M.tL){const s=t.userData.s,f=Math.pow(1-s*s,.3),P=face3(s*GR3.w,grLo(s,o)+.045*f).p;t.position.set(P[0],P[1],P[2]).multiplyScalar(1.004);t.quaternion.setFromUnitVectors(W3[0].set(0,0,1),nrm3(P,W3[1]));}}
+A[3]=function(M,dt,o){const t=M.t,fz=o.mode==="frozen",ch=o.mode==="chase",st=o.mode==="stare",spd=o.spd,amp=Math.min(1,spd*1.4),dip=o.dip;
+ M.aw+=((o.awake?1:0)-M.aw)*Math.min(1,dt/(o.awake?140:600));if(o.snap)M.aw=o.awake?1:0;
+ /* 눈알은 얼어붙은 채로도 나를 따라 굴러간다 */
+ for(const e of M.eyes)e.lookAt(o.cam);
+ const op=.16+(st||fz?.12:0)+.84*M.aw+(ch?.1:0);if(Math.abs(op-M.op)>.01){M.op=op;grin3(M,Math.min(1,op));}
+ if(fz&&M.posed)return;
+ M.cr+=((ch?1:0)-M.cr)*(o.snap?1:Math.min(1,dt/380));const cr=M.cr;
+ M.ph+=dt/1000*(.25+spd*(ch?6.8:2.5));const ph=M.ph;
+ surf3(M,dt,o,ch);
+ const tor=M.tor,bob=Math.abs(Math.sin(ph))*.025*amp*(1-cr)+Math.sin(ph*2)*.03*amp*cr;
+ tor.position.set(Math.sin(ph)*.02*amp*(1-cr),lp3(1.23-.25*dip-.05*M.aw,.5,cr)+bob+Math.sin(t*.9)*.006,lp3(-.05*dip,-.36,cr));
+ tor.rotation.set(lp3(.14+.55*dip+.28*M.aw*(1-.6*dip)+Math.sin(t*.7)*.02,1.3+.07*Math.sin(ph*2)*amp,cr),Math.sin(ph)*(.05*(1-cr)+.12*cr)*amp,Math.sin(ph)*.035*amp+Math.sin(t*.5)*.02);
+ tor.updateMatrix();
+ for(const L of M.legs){const pu=ph+(L.s>0?0:Math.PI),pc=ph+(L.s>0?Math.PI:0),sw=Math.sin(pu)*.3*amp,lf=Math.max(0,Math.cos(pu))*.12*amp,swc=Math.sin(pc)*.36*amp,lfc=Math.max(0,Math.cos(pc))*.15*amp;
+  const hip=W3[0].set(L.s*.085,.01,0).applyMatrix4(tor.matrix),tg=W3[1].set(lp3(L.s*.11,L.s*.46,cr),lp3(.07+lf,.06+lfc,cr),lp3(sw+.02-.05*dip,-.8+swc,cr));
+  const e=L.L.set(hip,tg,W3[2].set(lp3(0,L.s*.85,cr),lp3(.05,1,cr),lp3(1,-.35,cr)));
+  L.ft.position.copy(e);L.ft.rotation.set(lp3(-lf*1.6,.35-lfc,cr),lp3(L.s*.06,L.s*.55,cr),0);}
+ for(const a of M.arms){const pu=ph+(a.s>0?Math.PI:0),pc=ph+(a.s>0?0:Math.PI),sw=-Math.sin(pu)*.12*amp,swc=Math.sin(pc)*.4*amp,lfc=Math.max(0,Math.cos(pc))*.17*amp;
+  const sh=W3[0].set(a.s*.15,.6,0).applyMatrix4(tor.matrix);
+  const up=W3[1].set(a.s*(.21+.05*M.aw),Math.max(.12,sh.y-1.04)+.55*M.aw+.42*dip,tor.position.z+.12+sw+.55*M.aw+.35*dip);
+  const cw=W3[2].set(a.s*.5,.04+lfc,.6+swc);up.lerp(cw,cr);
+  const e=a.L.set(sh,up,W3[3].set(lp3(a.s*.3,a.s,cr),lp3(-.25,.9,cr),lp3(-1,-.25,cr)));
+  const dir=W3[4].copy(a.L.d).lerp(W3[5].set(a.s*.35,-.2,1).normalize(),cr).normalize();
+  a.H.pose(e,dir,lp3(.45+.25*M.aw*Math.abs(Math.sin(t*7+a.s))+.15*Math.sin(t*1.3+a.s),.12+lfc,cr),a.s*lp3(.2,.9,cr));}
+ /* 고개: 걸을 땐 앞을, 눈이 마주치거나 쫓아올 땐 끝까지 나를 향해 비튼다 */
+ M.sg.updateMatrixWorld(true);const hd=M.head;Q3.copy(hd.quaternion);
+ const look=ch||st||M.aw>.05||dip>.02||o.snap||(o.mode!=="walk")?W3[0].copy(o.cam):W3[0].set(Math.sin(t*.3)*.4,1.75-.2*Math.sin(t*.21),3).applyMatrix4(M.sg.matrixWorld);
+ hd.lookAt(look);hd.rotateZ(Math.sin(t*.37)*.18+(st?.4:0)+(ch?.15*Math.sin(t*5.3):0));
+ if(!o.snap)hd.quaternion.copy(Q3.slerp(hd.quaternion,Math.min(1,dt/(ch?80:st?600:280))));
+ M.eyes.forEach(e=>e.scale.setScalar(1+.18*M.aw));M.posed=1;};
 
 let GL=null;function GLOW(){if(GL)return GL;GL=ctx2(64,64,(g)=>{g.fillStyle=rg(g,32,32,0,32,[[0,"rgba(255,255,255,1)"],[.25,"rgba(220,235,255,.5)"],[1,"rgba(200,220,255,0)"]]);g.fillRect(0,0,64,64);});return GL;}
 function Mon(id,scene){texInit();this.id=id;this.scene=scene;this.g=new THREE.Group();scene.add(this.g);this.t=0;this.ph=0;this.hy=0;this.hp=0;this.yaw=0;this.st=0;this.tw=0;this.twN=2;B[id](this,scene);const dk=[0,.78,.55,.8][id];this.g.traverse(o=>{const m=o.material;if(m&&m.isMeshPhongMaterial&&!m._dim){m._dim=1;m.color.multiplyScalar(dk);m.specular.multiplyScalar(.2);}});this.hairs=[this.hair].filter(Boolean);this.extra=this.hairs.map(h=>h.mesh).concat(this.drops?[this.drops]:[]);this.setVis(false);}
@@ -972,7 +1043,7 @@ function portrait(id,o){const now=performance.now(),key=id+"|"+(o.awake?1:0)+"|"
  for(let i=0;i<(M.pinit?2:6);i++){M.update(i?16:dt,{spd:0,mode:o.mode||"stare",awake:!!o.awake,snap:o.mode!=="walk",cam:PR.cam.position,fade:1});place();}
  M.pinit=1;
  try{PR.r.render(PR.s,PR.cam);}catch(e){}PR.k=key;PR.t=now;PR.d=o.dist;return PR.c;}
-function jsFrame(v,t){return portrait(v,{dist:[0,.78,.62,1.25][v]*(1+1.3*Math.max(0,1-t/450)),mode:"stare",awake:true});}
+function jsFrame(v,t){return portrait(v,{dist:[0,.78,.62,.66][v]*(1+1.3*Math.max(0,1-t/450)),mode:"stare",awake:true});}
 /* ---------- 움직이는 것들 ---------- */
 const spr=t=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));s.center.set(.5,0);s.visible=false;scene.add(s);return s;};
 const balloon=spr(TX.balloon);balloon.scale.set(.55,1.1,1);
@@ -1171,6 +1242,7 @@ function stockBat(not){const c=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const
  if(!c.length)return null;const[x,y]=c[rnd(c.length)];S.batC.add(x+","+y);return[x,y];}
 function tile(x,y){return (map[y]&&map[y][x])||"#"}
 function walk(x,y){return !SOLID.has(tile(x,y))}
+function wallD(x,z,dx,dz){for(let k=.1;k<2.6;k+=.05){if(!walk(Math.floor((x+dx*k)/TS),Math.floor((z+dz*k)/TS)))return k;}return 9;}
 function dist(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)}
 function wdist(tx,ty){return Math.hypot(tx*TS+1-S.p.wx,ty*TS+1-S.p.wz);}
 function panOf(tx,ty){const dx=tx*TS+1-S.p.wx,dz=ty*TS+1-S.p.wz,l=Math.hypot(dx,dz)||1;return (dx*Math.cos(S.p.yaw)-dz*Math.sin(S.p.yaw))/l;}
@@ -1334,12 +1406,12 @@ function drawGesture(k,now,sl,jo){const t=k.t,cy=ch/2+jo,id=cfg.mon.id,dtl=k.ln?
    finger(ctx,x,y,-Math.PI/2+.18-i*.09+vn(t/700+i)*.08,L*FL[i],w*(i===3?.85:1),.45+.35*(1-e)+vn(t/500+i*7)*.12+(i===1?tap*.5:0),SKN);}
   if(t>1900){const e2=gestEnv(k,1900,500);for(let i=0;i<4;i++){const x=cw*.3-i*w*2.9+vn(t/450+i*5)*w*.5,y=top-9-L*.72*(1-e2);finger(ctx,x,y,Math.PI/2-.15+i*.08,L*FL[i]*.95,w*.95,.42+vn(t/600+i*2)*.12,SKN);}}}
  else if(k.kind==="hair"){const e=t<k.dur-700?Math.min(1,t/1600):Math.max(0,1-(t-(k.dur-700))/500),col=id===2?"7,9,11":"12,9,11";
-  if(t>1800){const im=portrait(id,{dist:[0,.6,.7,1.25][id],mode:"stare"}),z=sl*4.4/im.height,a=Math.min(1,(t-1800)/1400)*.6*e;ctx.save();ctx.globalAlpha=a;ctx.translate(cw*.5,cy+sl*.2);ctx.scale(z,z);ctx.drawImage(im,-im.width/2,-im.height/2);ctx.restore();}
+  if(t>1800){const im=portrait(id,{dist:[0,.6,.7,.5][id],mode:"stare"}),z=sl*4.4/im.height,a=Math.min(1,(t-1800)/1400)*.6*e;ctx.save();ctx.globalAlpha=a;ctx.translate(cw*.5,cy+sl*.2);ctx.scale(z,z);ctx.drawImage(im,-im.width/2,-im.height/2);ctx.restore();}
   ctx.lineCap="round";for(let i=0;i<120;i++){const r=hsh(i*1.7),r2=hsh(i*3.1+9),x=cw*(.28+.44*(i/120))+r*18,len=(sl*2.4)*e*(.65+.45*(.5+.5*r2)),sw=Math.sin(now/700+i*.7)*6*e;
    ctx.strokeStyle=`rgba(${col},${.55+.4*(.5+.5*r)})`;ctx.lineWidth=1+(.5+.5*r2)*2.2;ctx.beginPath();ctx.moveTo(x,top-7);ctx.bezierCurveTo(x+sw*.3,top+len*.35,x+sw,top+len*.7,x+sw*1.4+r*8,top-7+len);ctx.stroke();
    if(i%9===0&&id===2){ctx.fillStyle="rgba(200,225,235,.5)";ctx.fillRect(x+sw*1.4+r*8-1,top-7+len+((now/3+i*37)%80),2,4);}}
   ctx.fillStyle=`rgba(${col},${.9*e})`;ctx.fillRect(cw*.26,top-7,cw*.48,sl*.25*e);}
- else if(k.kind==="mouth"){const e=gestEnv(k,200,350),im=portrait(id,{dist:id===1?.5:id===2?.62:2.1,focus:id===3?"face":"mouth",upright:true,mode:"walk",awake:id===3&&t>k.dur*.72}),z=cw*1.05/im.width,slide=(1-e)*cw*.7;
+ else if(k.kind==="mouth"){const e=gestEnv(k,200,350),im=portrait(id,{dist:id===1?.5:id===2?.62:.55,focus:"mouth",upright:true,mode:"walk",awake:id===3&&t>k.dur*.72}),z=cw*1.05/im.width,slide=(1-e)*cw*.7;
   ctx.save();ctx.globalAlpha=Math.min(1,e*1.6);ctx.translate(cw*.5-slide,cy+Math.sin(now/520)*sl*.08);ctx.scale(z,z);ctx.drawImage(im,-im.width/2,-im.height/2);ctx.restore();
   const br=.5+.5*Math.sin(now/600);ctx.fillStyle=`rgba(220,225,230,${.06+.06*br*e})`;ctx.fillRect(0,top,cw,sl*2);}
  ctx.restore();
@@ -1496,13 +1568,13 @@ STAGES[2].inspect=(c,x,y)=>{
  case"Z":
   setDrone(0,0,0);say(["옷장 문을 열었다—"],()=>jump(()=>{toast("……안에 이미 누군가 있었다. 웃고 있었다.");sfx.laugh(0,1,1);S.D=Math.min(1,S.D+.1);},900,.4,1));return true;
  case"M":
-  if(!S.ev.mirror){S.ev.mirror=1;say(["거울 속의 나는… 어린아이다.","아이가 입 모양으로 말한다. '깨어나.'","아이 뒤로, 천장에 닿는 네 다리가 소리 없이 다가와—","하얀 몸뚱이 밑의 가느다란 팔이 아이를 품 안으로 끌어당겼다."],()=>jump(()=>toast("……"),1100,0,3));}
+  if(!S.ev.mirror){S.ev.mirror=1;say(["거울 속의 나는… 어린아이다.","아이가 입 모양으로 말한다. '깨어나.'","아이 뒤 천장에, 뼈만 남은 무언가가 거꾸로 붙어 기어 와—","귀까지 벌어진 웃음으로 아이를 내려다보았다."],()=>jump(()=>toast("……"),1100,0,3));}
   else say(["거울에 아무것도 비치지 않는다. 나조차."]);return true;
  case"P":
   if(S.ringUntil>S.time&&!S.ev.answered){S.ev.answered=1;S.ringUntil=0;setDrone(0,0,0);
    say(["수화기를 들었다.","『얘야, 엄마야.』","『알람 끄지 마. 깨면 엄마 다시는 못 봐.』","치직— '…아직 맥 있어요! 계속 이름 불러 주세요!' '야! 일어나! 일어나라고!'","…지훈이 목소리다. 잡음이 다시 엄마 목소리로 덮인다.","『엄마가 멀리 있을 땐 엄마를 쳐다봐. 그럼 엄마는 가만히 있을게.』","『하지만 가까이서 눈이 마주치면… 숨어야지? 6초 줄게.』","『사랑해. 사랑해. 사랑해사랑해사랑해사랑』","뚝."],()=>{sfx.laugh(0,.8,1);S.D=Math.min(1,S.D+.06);});}
   else say(["전화기. 수화기에서 아직 숨소리가 들린다."]);return true;
- case"V":say([["화면 속 생일 파티. 촛불을 부는 나. 뒤에 선 엄마의 다리가 화면 밖, 천장까지 이어진다. 몸뚱이 한가운데서 붉은 눈 두 개가 이쪽을 본다.","…화면 속 엄마가 카메라 쪽으로 고개를 돌렸다."],["잡음. '착한 아이는 자야지' '착한 아이는 자야지' '착한 아이는'"],["화면 속에 지금 이 방이 비친다. 내 뒷모습. …그리고 내 뒤에 선 것."]][rnd(3)],()=>{S.tvFace=S.time+500;sfx.static(.16);});return true;
+ case"V":say([["화면 속 생일 파티. 촛불을 부는 나. 뒤에 선 엄마의 머리가 천장에 닿아 있다. 툭 불거진 동그란 두 눈이, 웃으며 이쪽을 본다.","…화면 속 엄마가 카메라 쪽으로 고개를 돌렸다."],["잡음. '착한 아이는 자야지' '착한 아이는 자야지' '착한 아이는'"],["화면 속에 지금 이 방이 비친다. 내 뒷모습. …그리고 내 뒤에 선 것."]][rnd(3)],()=>{S.tvFace=S.time+500;sfx.static(.16);});return true;
  }return false;};
 STAGES[2].ev=()=>{const ev=S.ev;
  if(S.alarmAt&&S.time>(ev.alarmT||0)){ev.alarmT=S.time+1100;const[ax,ay]=S.alarmAt;sfx.alarm(.06*Math.max(.15,1-wdist(ax,ay)/40),panOf(ax,ay));}
@@ -1537,7 +1609,7 @@ $("kclose").onclick=closeKp;
 
 /* ---------- 장 전환 · 결말 ---------- */
 function showOver(){overAt=performance.now();$("over").hidden=false;}
-const DEATH={1:["뒤를 돌아본 순간, 젖은 머리카락 사이의 허연 눈 하나가 바로 눈앞에 있었다.","차가운 손가락이 목덜미를 감쌌다. 귓가에서 민지 목소리가 속삭였다. \"찾았다.\"","현실의 지훈이가 아무리 흔들어도, 나는 웃는 얼굴로 잠들어 있었다."],
+const DEATH={1:["뒤를 돌아본 순간, 젖은 머리카락 사이로 새까만 눈구멍과 귀까지 찢어진 피투성이 웃음이 바로 눈앞에 있었다.","차가운 손가락이 목덜미를 감쌌다. 귓가에서 민지 목소리가 속삭였다. \"찾았다.\"","현실의 지훈이가 아무리 흔들어도, 나는 웃는 얼굴로 잠들어 있었다."],
  2:["천장에서 긴 팔들이 내려와 나를 감싸 안았다. 위로, 위로.","물이 귀로, 코로 들어온다. 일곱 살 그날처럼. 이번엔 엄마가 오지 않았다.","천장에서 내려온 금 간 인형 얼굴이 내 얼굴에 닿았다. 빈 눈구멍에서 물이 똑, 떨어졌다."],
  3:["\"잡았다, 우리 아기.\" 엄마가 나를 안았다. 아주 오래, 아주 꽉.","\"이제 알람 같은 거 없어. 엄마가 계속 재워 줄게.\"","병실 모니터의 소리가 길게, 끊기지 않고 이어졌다."]};
 function caught(msg){if(S.state!=="play")return;busTo(20000);
@@ -1570,9 +1642,9 @@ refreshTitle();
 /* ---------- 제작자 모드 (window.MANSION_DEV 가 있을 때만) ---------- */
 const ROOMKO={hall:"복도·홀",bed:"침실",living:"거실",study:"서재",kitchen:"부엌",pool:"수영장",lock:"탈의실",kid:"아이 방",liv:"거실",mine:"내 방",r1:"장미 방",r2:"그림 방",r3:"욕실",r4:"안방"};
 const NOTE={
- 1:["목표(게임에선 우측 상단, 여기선 왼쪽 위에 단계별로 뜸): 현관(E) 민지 쪽지 → 서재 금고(S) → 초상화 R·B·G 숫자 → 침실 서랍(d) 작은 열쇠(이때 그것 첫 등장, 안 집어도 110초 뒤 등장) → 부엌문(K)·쪽지(N) 순서 → 금고에서 현관 열쇠 → 현관 연타 → 2장","이야기: 엄마가 돌아가신 뒤 3년째 꾸는 구름 벽지 꿈. 지훈이 목소리가 전화(P)로 현실에서 새어 들어옴 (구급차, 맥박). 초상화 셋은 같은 여자(엄마)의 세 시기","건전지: 수납장(c) 두 곳에만 있고, 하나 쓰면 다른 빈 수납장에 다시 채워짐 (서랍 닫히는 소리 방향)","괴물 '그것'(3D 모델): 사람보다 머리 하나 큰 여자. 낡은 흰 원피스, 얼굴을 다 덮고 허리까지 늘어진 젖은 검은 생머리(가닥마다 물리), 무릎 아래까지 내려오는 팔과 긴 회색 손가락, 자락 밑 맨발. 고개를 푹 숙이고 옆으로 기울어 있다가 가끔 홱 꺾임. 눈이 마주치면 앞머리가 갈라져 탁한 흰 눈 하나가 드러나고, 덮칠 땐 턱이 빠질 듯 입이 벌어짐. 눈 마주치면 8초 안에 옷장(W). 숨으면 옷장 앞 5초 서성이다 사라짐. 옷장 제스처: 눈 · 쏟아지는 머리카락 · 문 쾅쾅 · 문틈 손가락 · 숙여서 들여다보기 · 손잡이 당기기","이벤트: 휴대폰(F), 거울(M), 친구 옷장(X), 전화(P, 32초 후 울림), TV(V), 따라오는 풍선, 눈 벽(침실 서쪽 벽)","공통: 화면 아래 화살표 = 다음 목표 방향 + 남은 거리(m). 그것이 나타나기 4초 전, 음악이 확 줄고 낮은 종소리 두 번이 울림 (숨어 있으면 나올 때까지 등장 보류)"],
+ 1:["목표(게임에선 우측 상단, 여기선 왼쪽 위에 단계별로 뜸): 현관(E) 민지 쪽지 → 서재 금고(S) → 초상화 R·B·G 숫자 → 침실 서랍(d) 작은 열쇠(이때 그것 첫 등장, 안 집어도 110초 뒤 등장) → 부엌문(K)·쪽지(N) 순서 → 금고에서 현관 열쇠 → 현관 연타 → 2장","이야기: 엄마가 돌아가신 뒤 3년째 꾸는 구름 벽지 꿈. 지훈이 목소리가 전화(P)로 현실에서 새어 들어옴 (구급차, 맥박). 초상화 셋은 같은 여자(엄마)의 세 시기","건전지: 수납장(c) 두 곳에만 있고, 하나 쓰면 다른 빈 수납장에 다시 채워짐 (서랍 닫히는 소리 방향)","괴물 '그것'(3D 모델): 사람보다 머리 하나 큰 여자. 낡은 흰 원피스, 얼굴을 다 덮고 허리까지 늘어진 젖은 검은 생머리(가닥마다 물리), 무릎 아래까지 내려오는 팔과 긴 회색 손가락, 자락 밑 맨발. 고개를 푹 숙이고 옆으로 기울어 있다가 가끔 홱 꺾임. 얼굴은 새하얀 맨얼굴에 바닥 없는 검은 눈구멍 둘, 양쪽 귀밑까지 찢어진 시커먼 웃음, 입꼬리에서 턱 밑까지 흘러내리는 피. 눈이 마주치면 앞머리가 갈라져 검은 눈구멍 하나가 드러나고, 덮칠 땐 앞머리가 양옆으로 쫙 갈라지며 웃음이 더 크게 찢어짐. 눈 마주치면 8초 안에 옷장(W). 숨으면 옷장 앞 5초 서성이다 사라짐. 옷장 제스처: 눈 · 쏟아지는 머리카락 · 문 쾅쾅 · 문틈 손가락 · 숙여서 들여다보기 · 손잡이 당기기","이벤트: 휴대폰(F), 거울(M), 친구 옷장(X), 전화(P, 32초 후 울림), TV(V), 따라오는 풍선, 눈 벽(침실 서쪽 벽)","공통: 화면 아래 화살표 = 다음 목표 방향 + 남은 거리(m). 그것이 나타나기 4초 전, 음악이 확 줄고 낮은 종소리 두 번이 울림 (숨어 있으면 나올 때까지 등장 보류)"],
  2:["이야기: 일곱 살 때 빠졌던 구민 수영장. 사진 다섯 장이 그날을 보여줌 (엄마가 건져 올림, 그 뒤로 엄마 옆에서만 잠)","목표: 사진 조각(p) 5개, 순서 무관. 3번째 = 정전 + 경고음 4초 뒤 눈앞에 떨어짐(7초 타이머). 5번째 = 사물함 전부 잠김, 숨지 못하고 배수구(O)까지 도주 → 3장","괴물 '천장의 인형'(3D 모델): 일곱 살 그날 물속에 두고 온 인형이 사람보다 커진 것. 물에 불은 하늘색 원피스·줄무늬 스타킹, 구슬 관절의 긴 도자기 팔다리로 천장에 거꾸로 붙어 기어 다님. 금 간 도자기 얼굴, 한쪽 눈은 빠진 검은 구멍. 긴 목 끝에 머리가 매달려 늘 나를 보고, 젖은 머리카락은 물리로 늘어지며 물방울이 떨어짐. 1장보다 빠름. 사물함(W) 7초. 제스처: 눈 · 쏟아지는 머리카락 · 손가락 · 문틈의 입 · 쾅쾅","이벤트: 안내 방송, 물에서 머리 올라옴, 앞쪽 젖은 발자국","공통: 화면 아래 화살표 = 다음 목표 방향 + 남은 거리(m). 그것이 나타나기 4초 전, 음악이 확 줄고 낮은 종소리 두 번이 울림 (숨어 있으면 나올 때까지 등장 보류)"],
- 3:["알람 3개 = 기억 셋(토끼 시계 · 엄마 병실 심박 모니터 · 장례식 다음 날 휴대폰). 엄마는 돌아다니며 자장가를 흥얼거리고, 쳐다보면 노래가 뚝 그침. 엔딩: 중환자실에서 깨어남 (민지 휴대폰 주웠으면 에필로그가 바뀜)","목표: 알람(A) 3개를 소리 듣고 하나씩 끄기 (끄면 다음 위치에 생김) → 3번째 후 엄마가 바로 뒤를 따라옴: 뒤돌아보면 즉사, 3초 넘게 멈추면 잡힘 → 내 방 침대(Y) 연타 → 엔딩","괴물 '엄마'(3D 모델): 천장에 닿을 만큼 높은 네 개의 긴 다리 위에 얹힌 넓적하고 하얀 몸뚱이. 몸 한가운데 작고 붉은 눈 두 개, 그 밑에 말라붙은 사람 팔 한 쌍, 아랫배엔 검은 털, 정수리엔 뻣뻣한 털. 앞다리 끝은 손가락이 길게 갈라진 손, 뒷다리 끝은 새 발. 늘 나를 정면으로 보고, 멀리서 쳐다보면 그 자세 그대로 멈춤. 가까이서 쳐다보면 몸을 낮추고 눈이 커지며 털 속의 세로 입이 벌어지고 작은 팔을 뻗음. 쳐다보면 멈추고 안 보면 다가옴. 4.5칸 안에서 눈 마주치면 6초. 옷장 화살표 없음. 제스처: 문틈의 입(코앞에서 자장가) · 눈 · 숙여서 들여다보기 · 손잡이 · 손가락","이벤트: 가짜 옷장(Z), 거울(M), 엄마 전화(P), 그림자 아이(그것이 없을 때만)","공통: 화면 아래 화살표 = 다음 목표 방향 + 남은 거리(m). 그것이 나타나기 4초 전, 음악이 확 줄고 낮은 종소리 두 번이 울림 (숨어 있으면 나올 때까지 등장 보류)"]};
+ 3:["알람 3개 = 기억 셋(토끼 시계 · 엄마 병실 심박 모니터 · 장례식 다음 날 휴대폰). 엄마는 돌아다니며 자장가를 흥얼거리고, 쳐다보면 노래가 뚝 그침. 엔딩: 중환자실에서 깨어남 (민지 휴대폰 주웠으면 에필로그가 바뀜)","목표: 알람(A) 3개를 소리 듣고 하나씩 끄기 (끄면 다음 위치에 생김) → 3번째 후 엄마가 바로 뒤를 따라옴: 뒤돌아보면 즉사, 3초 넘게 멈추면 잡힘 → 내 방 침대(Y) 연타 → 엔딩","괴물 '엄마'(3D 모델): 천장에 머리가 닿을 듯 길쭉하게 말라붙은 검은 몸. 갈비뼈·등뼈·견갑골이 가죽 밑으로 드러나고, 팔은 무릎 아래까지, 손가락은 손바닥의 두 배. 작고 민둥한 머리에 뼈만 남은 주름진 얼굴, 툭 불거진 동그란 두 눈(늘 나를 따라 굴러감), 귀밑까지 벌어진 누런 이빨 가득한 웃음. 평소(내가 숨어 있을 때)엔 꼿꼿이 서서 천천히 걷고, 나를 발견해 쫓아올 땐 네 발로 납작 엎드려 바닥·벽·천장을 번갈아 타며 기어옴(가까워지면 바닥으로). 멀리서 쳐다보면 그 자세 그대로 멈추고 눈알만 나를 따라 움직임. 가까이서 쳐다보면 허리를 숙여 다가오며 웃음이 크게 벌어지고 긴 팔을 뻗음. 쳐다보면 멈추고 안 보면 다가옴. 4.5칸 안에서 눈 마주치면 6초. 옷장 화살표 없음. 제스처: 문틈의 입(코앞에서 자장가) · 눈 · 숙여서 들여다보기 · 손잡이 · 손가락","이벤트: 가짜 옷장(Z), 거울(M), 엄마 전화(P), 그림자 아이(그것이 없을 때만)","공통: 화면 아래 화살표 = 다음 목표 방향 + 남은 거리(m). 그것이 나타나기 4초 전, 음악이 확 줄고 낮은 종소리 두 번이 울림 (숨어 있으면 나올 때까지 등장 보류)"]};
 const TOG=[["mon","괴물 AI"],["ev","이벤트"],["god","무적"],["clip","벽 통과"],["fast","빠르게"]];
 const TCOL={"#":"#1c1420",".":"#cdbfd6",D:"#c9a06a",K:"#c0362c",W:"#3f7fd0",Z:"#9a5fe0",X:"#9a5fe0",E:"#38c070",O:"#38c070",Y:"#38c070","~":"#3f8fb3",I:"#7a7f89",b:"#8a8f99",k:"#8a8f99",t:"#8a8f99"};
 let dlast=0;
@@ -1814,10 +1886,12 @@ function render3D(now,dt){
   const md=!m?"walk":m.frozen?"frozen":m.mode==="stare"?"stare":["chase","final","qte"].includes(m.mode)?"chase":"walk",pk=S.peek;
   /* 몸의 방향: 걸을 땐 가는 쪽, 노려보거나 쫓을 땐 나. 엄마는 늘 나를 정면으로 본다 */
   const toC=Math.atan2(cam.position.x-wx,cam.position.z-wz),mvx=vis.sx-ox,mvy=vis.sy-oy;let hd=MN.yaw;
-  if(cfg.mon.id===3)hd=toC;else if(md!=="walk"||(m&&m.mode==="linger"))hd=toC;else if(Math.hypot(mvx,mvy)>2e-4)hd=Math.atan2(mvx,mvy);
+  if(cfg.mon.id===3&&pk&&pk.kind==="lean")hd=toC;else if(md!=="walk"||(m&&m.mode==="linger"))hd=toC;else if(Math.hypot(mvx,mvy)>2e-4)hd=Math.atan2(mvx,mvy);
   if(md!=="frozen")MN.yaw+=angDiff(hd,MN.yaw)*Math.min(1,dt/(md==="chase"?110:260));
   MN.g.position.set(wx,y0,wz);MN.g.rotation.y=MN.yaw;
-  MN.update(dt,{spd:m?vis.spd:0,mode:md,dip:pk&&pk.kind==="lean"?gestEnv(pk,350,650):0,awake:!!m&&((m.mode==="linger"&&dist(m,p)<=2)||(m.frozen&&d<7)),cam:cam.position,fade:black?0:d<15?1:Math.max(0,1-(d-15)/5)});}
+  /* 3장: 쫓아올 땐 양옆 벽까지의 거리를 알려 줘 벽·천장을 타게 한다 */
+  let wl=null,wr=null;if(cfg.mon.id===3&&md==="chase"&&Math.abs(Math.sin(2*MN.yaw))<.3){const c=Math.cos(MN.yaw),sn=Math.sin(MN.yaw);wl=wallD(wx,wz,-c,sn);wr=wallD(wx,wz,c,-sn);}
+  MN.update(dt,{wl,wr,wh:WH,spd:m?vis.spd:0,mode:md,dip:pk&&pk.kind==="lean"?gestEnv(pk,350,650):0,awake:!!m&&((m.mode==="linger"&&dist(m,p)<=2)||(m.frozen&&d<7)),cam:cam.position,fade:black?0:d<15?1:Math.max(0,1-(d-15)/5)});}
  if(S.time<S.tvFace)M.tv.map=TX.tvface;else{M.tv.map=TX.static;if(Math.random()<.5){const g=TX.static.userData.g,im=g.createImageData(32,24);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*220;im.data[i]=v*1.05;im.data[i+1]=v*.9;im.data[i+2]=v;im.data[i+3]=255;}g.putImageData(im,0,0);TX.static.needsUpdate=true;}}
  if(eyeWall.m){const ex=eyeWall.m.position.x-cam.position.x,ez=eyeWall.m.position.z-cam.position.z;eyeWall.mat.map=TX.eyeW[Math.abs(angDiff(Math.atan2(-ex,-ez),p.yaw))<.45?1:0];}
  balloon.position.y=.9+Math.sin(now/900)*.12;
